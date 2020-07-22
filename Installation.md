@@ -15,6 +15,9 @@
     
    `git clone https://github.com/ciccalab/SIMPLI.git PATH_TO_DESIRED_FOLDER`
 
+**HERE ADD PART ABOUT RUNNING DIRECtLY FROM GITHUB WITH NEXTFLOW (WILL WORK ONLY WHEN THE REPOSITORY GOES PUBLIC)**
+<https://www.nextflow.io/docs/latest/sharing.html#publishing-your-pipeline>
+
 ## Test
 An example workflow can be run as a test with:
 

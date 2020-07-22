@@ -7,7 +7,11 @@ SIMPLI requires only Nextflow and Singularity and can be run immediately after c
 
 ## Inputs
 
-## Running Simpli
+## Running SIMPLI
+SIMPLI is run as a Nextflow pipeline from the command line.
+
+[More details on running SIMPLI](https://github.com/ciccalab/SIMPLI/wiki/Run)
+
 
 ## Outputs
 

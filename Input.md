@@ -8,14 +8,37 @@ SIMPLI currently operates on input images from Imaging Mass Cytometry experiment
 Support for other techniques (multiplex Immunofluorescence, ...) and file types (.ome.tiff, ...) will be implemented.
 
 ## Metadata files
-
-SIMPLI requires the following metadata files:
+SIMPLI execution is controlled through 4 main configuration files in .csv tabular format, which can be edited with excel or any plain text editor. For examples see the the test dataset folder at: LINK TO EXAMPLE DATA FOLDER HERE!
+SIMPLI requires the following configuration files:
 
 ### Sample Metadata file
-
+This files provide the metadata for all the images that need to be extracted from the raw data. To each ROI is associated a row with
+the following required fields:
+* `sample_name`: Identifier to be used to refer to this sample (ROI) in the analysis.
+* `roi_name`: Name of the ROI of interest, used to extract the ROI from .mcd files.
+* `raw_path`: Path to the raw data file containing this ROI.
+* `color`: Color used to represent this sample in plots, can be a [color name](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
+* `...` All Columns from the 5th onward are considered comparison metadata columns:
+    For each of these columns SIMPLI will perform a comparisons between groups. Each sample is associated a category name. To exclude a 
+    sample from the comparison, set its field to "NA". Pairwise comparisons will be made only if the column contains two category names 
+    ("NA" excluded).
+ 
 ### Channel Metadata file
+This files provide the metadata for all the channels that need to be extracted from the raw data. These channels must be present in all
+the samples included in the analysis. To each channel is associated a row with two required fields:
+* `channel_metal`: Metal associated to the channel, must match the metal name used in the acquisition from the raw data.
+* `channel_label`: Label used to name the channel in the analysis.
 
 ### Area Measurements Metadata file
+This files indicates all the areas to be measured in the pixel level analysis stage of the pipeline. The `main_marker` area will be use to normalize the `marker` area as a percentage.
+* `marker`
+* `main_marker`
+
+The areas are measured for markers or combination of markers expressed with the following operators: `!` (NOT), `&` (AND), `|` (OR), `()` (parenthesis). For example the line `(CD8 & CD3) & !CD4, CD3' means measure the CD3+/CD8+/CD4- area over the CD3+ area. 
 
 ### Cell Types Metadata file
+This files indicates all the areas to be measured in the pixel level analysis stage of the pipeline.
+* `channel_metal`: Metal associated to the channel, must match the metal name used in the acquisition from the raw data.
+* `channel_label`: Label used to name the channel in the analysis.
+
 

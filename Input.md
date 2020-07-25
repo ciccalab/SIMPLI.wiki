@@ -37,8 +37,15 @@ This files indicates all the areas to be measured in the pixel level analysis st
 The areas are measured for markers or combination of markers expressed with the following operators: `!` (NOT), `&` (AND), `|` (OR), `()` (parenthesis). For example the line `(CD8 & CD3) & !CD4, CD3' means measure the CD3+/CD8+/CD4- area over the CD3+ area. 
 
 ### Cell Types Metadata file
-This files indicates all the areas to be measured in the pixel level analysis stage of the pipeline.
-* `channel_metal`: Metal associated to the channel, must match the metal name used in the acquisition from the raw data.
-* `channel_label`: Label used to name the channel in the analysis.
+This file is used to specify the cell types and markers used for:
+* Cell Type identification.
+* Cell Type clustering.
+Each cell type is represented by a row with the following fields:
+* `cell_type`: Name used to identify the cell type during the analysis.
+* `threshold_marker`: Marker whose expression is thresholded to identify this cell type. Needs to be match a column in the output of the CellProfiler3 cell segmentation pipeline.
+* `threshold_value`: Value to use as a threshold to select cells of this type.
+* `color`: color associated to this cell type for plotting. Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
+* `clustering_markers`: Markers to be used for unsupervised clustering of this cell type. "@" separated list of names matching columns in the output of the CellProfiler3 cell segmentation pipeline. 
+* `resolutions`: "@" separated list of values for the resolution parameter used to cut the nearest neighbour graph during unsupervised clustering. Clustering will be performed for each resolution value, use a value above (below) 1.0 if you want to obtain a larger (smaller) number of clusters.
 
-
+To exclude a cell type from unsupervised clustering fill the `clustering_markers` and `resolutions` fields with "NA".

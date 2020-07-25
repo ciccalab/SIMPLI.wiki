@@ -46,6 +46,6 @@ Each cell type is represented by a row with the following fields:
 * `threshold_value`: Value to use as a threshold to select cells of this type.
 * `color`: color associated to this cell type for plotting. Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
 * `clustering_markers`: Markers to be used for unsupervised clustering of this cell type. "@" separated list of names matching columns in the output of the CellProfiler3 cell segmentation pipeline. 
-* `resolutions`: "@" separated list of values for the resolution parameter used to cut the nearest neighbour graph during unsupervised clustering. Clustering will be performed for each resolution value, use a value above (below) 1.0 if you want to obtain a larger (smaller) number of clusters.
+* `clustering_resolutions`: "@" separated list of values for the resolution parameter used to cut the nearest neighbour graph during unsupervised clustering. Clustering will be performed for each resolution value, use a value above (below) 1.0 if you want to obtain a larger (smaller) number of clusters.
 
 To exclude a cell type from unsupervised clustering fill the `clustering_markers` and `resolutions` fields with "NA".

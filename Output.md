@@ -3,6 +3,7 @@ Like its [workflow](https://github.com/ciccalab/SIMPLI/wiki/Analysis) SIMPLIs ou
 1. Raw data extraction
 2. Image preprocessing and pixel level analysis
 3. Cell level analysis
+
 Outputs from all three steps is found under the directory specified by the [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run/) `params.output_folder`.
 
 ## 1. Raw data extraction output

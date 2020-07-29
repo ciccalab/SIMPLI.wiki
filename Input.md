@@ -40,6 +40,7 @@ The areas are measured for markers or combination of markers expressed with the 
 This file is used to specify the cell types and markers used for:
 * Cell Type identification.
 * Cell Type clustering.
+
 Each cell type is represented by a row with the following fields:
 * `cell_type`: Name used to identify the cell type during the analysis.
 * `threshold_marker`: Marker whose expression is thresholded to identify this cell type. Needs to be match a column in the output of the CellProfiler3 cell segmentation pipeline.

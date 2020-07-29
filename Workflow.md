@@ -1,4 +1,5 @@
 # Workflow
+The following is a description of each process executed by SIMPLI during its analysis.
 
 ## Raw file conversion
 ### Input

@@ -1,8 +1,8 @@
 # Installation
 
 ## Dependencies
-* [Nextflow](https://www.nextflow.io/)
 * [Singularity](https://sylabs.io/singularity/)
+* [Nextflow](https://www.nextflow.io/)
 
 ## Installation
 1. Install Singularity and add it to $PATH:

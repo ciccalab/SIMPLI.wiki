@@ -9,7 +9,6 @@
     
     [How to install singularity.](https://sylabs.io/guides/3.2/user-guide/installation.html)
 
-    <a href="https://sylabs.io/guides/3.2/user-guide/installation.html" target="_blank">Open page in new window</a>
 2. Install Nextflow and add it to $PATH:
     
     [How to install nextflow.](https://www.nextflow.io/docs/latest/getstarted.html#installation)

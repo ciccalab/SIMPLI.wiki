@@ -25,5 +25,6 @@ See the Nextflow documentation for more [details](https://www.nextflow.io/docs/l
 ## Test
 An example workflow can be run as a test with:
 
-`ADD RUN EXAMPLE CODE HERE`
+`nextflow main.nf -c example_data/example_run.config`
 
+See the [example analysis](https://github.com/ciccalab/SIMPLI/wiki/Example-analysis) page for more details.

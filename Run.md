@@ -13,7 +13,7 @@ See the Nextflow documentation for more [details](https://www.nextflow.io/docs/l
 SIMPLI accepts the following command line parameters with default values:
 
 ### Input
-These parameters specify the paths to the four configuration files:
+These parameters specify the paths to the four metadata files:
 * `raw_metadata_file` = `"$baseDir/example_data/sample_metadata.csv"`                                             
 * `channel_metadata` = `"$params.data_folder/channel_metadata.csv"`            
 * `area_measurements_metadata` = `"$baseDir/example_data/marker_area_metadata.csv"`
@@ -44,3 +44,21 @@ Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or he
      
 See [the output page](https://github.com/ciccalab/SIMPLI/wiki/Onput) for details on output paths and formatting.
                     
+## Configuration file
+In alternative all command line parameters can be specified through a configuration file:
+`nextflow run main.nf -c CONFIGURATION_FILE`
+
+Parameters in the configuration file are specified in this format:
+```
+params.output_folder ="VALUE"                                                                         
+params.channel_metadata = "VALUE"                                         
+params.raw_metadata_file = "VALUE"                                         
+params.tiff_type = "single"                                                                                             
+params.cp3_preprocessing_cppipe = "VALUE"                                 
+params.cp3_segmentation_cppipe = "VALUE"                              
+params.area_measurements_metadata = "VALUE"                           
+params.cell_analysis_metadata = "VALUE"                                                                                                                                         params.high_color = "VALUE"                                                                                         
+params.mid_color = "VALUE"                                                                                         
+params.low_color = "VALUE" 
+```
+Colors in hexadecimal format should be double quoted like this `"'#0000FF'"`. 

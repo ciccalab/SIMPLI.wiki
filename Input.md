@@ -8,7 +8,8 @@ SIMPLI currently operates on input images from Imaging Mass Cytometry experiment
 Support for other techniques (multiplex Immunofluorescence, ...) and file types (.ome.tiff, ...) will be implemented.
 
 ## Metadata files
-SIMPLI execution is controlled through 4 main configuration files in .csv tabular format, which can be edited with excel or any plain text editor. For examples see the the test dataset folder at: LINK TO EXAMPLE DATA FOLDER HERE!
+SIMPLI execution is controlled through 4 main configuration files in .csv tabular format, which can be edited with excel or any plain text editor. For examples see the the test dataset folder at: [example_data](https://github.com/ciccalab/SIMPLI/tree/master/example_data)
+
 SIMPLI requires the following configuration files:
 
 ### Sample Metadata file

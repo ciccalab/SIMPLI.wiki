@@ -19,10 +19,8 @@ the following required fields:
 * `roi_name`: Name of the ROI of interest, used to extract the ROI from .mcd files.
 * `raw_path`: Path to the raw data file containing this ROI.
 * `color`: Color used to represent this sample in plots, can be a [color name](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
-* `...` All Columns from the 5th onward are considered comparison metadata columns:
-    For each of these columns SIMPLI will perform a comparisons between groups. Each sample is associated a category name. To exclude a 
-    sample from the comparison, set its field to "NA". Pairwise comparisons will be made only if the column contains two category names 
-    ("NA" excluded).
+* `comparison` column:
+    Each sample is associated a category name. To exclude a sample from the comparison, set its field to "NA". Pairwise comparisons will be made only if the column contains two category names("NA" excluded). 
  
 ### Channel Metadata file
 This files provide the metadata for all the channels that need to be extracted from the raw data. These channels must be present in all

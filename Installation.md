@@ -4,6 +4,8 @@
 * [Singularity](https://sylabs.io/singularity/)
 * [Nextflow](https://www.nextflow.io/)
 
+SIMPLI relies on Nextflow DSL2 syntax and requires nextflow >= 20.07.1
+
 ## Installation
 1. Install Singularity and add it to $PATH:
     

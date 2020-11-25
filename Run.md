@@ -26,7 +26,7 @@ These parameters specify the paths to the two CellProfiler3 pipeline files used 
 * `cp4_preprocessing_cppipe` = `"single_preprocessing_example.cppipe"`         
 * `cp4_segmentation_cppipe` = `"example_segmentation_pipeline.cppipe"`
 
-See [the CellProfiler4 pipelines page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler3-pipelines) for the requirements of a SIMPLI compatible CellProfiler4 pipeline.
+See [the CellProfiler4 pipelines page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines) for the requirements of a SIMPLI compatible CellProfiler4 pipeline.
 
 ### Visualization
 These parameters specify the colors used to generate the gradients representing different levels of gene expression in UMAPs and Heatmaps:                                                                             

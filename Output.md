@@ -1,10 +1,5 @@
 # SIMPLI Output
-Like its [workflow](https://github.com/ciccalab/SIMPLI/wiki/Analysis) SIMPLIs output can be divided in three main parts:
-1. Raw data extraction
-2. Image preprocessing and pixel level analysis
-3. Cell level analysis
-
-Outputs from all three steps is found under the directory specified by the [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run/) `params.output_folder`.
+Outputs from all processes is found under the directory specified by the [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run/) `params.output_folder`.
 
 ## 1. Raw data extraction output
 Raw images extracted from the raw data, according to the [raw_metadata_file and the tiff_type](https://github.com/ciccalab/SIMPLI/wiki/Run/) parameters, they can have the following formats:
@@ -28,7 +23,7 @@ These images and their metadata are saved at: `$output_folder/Images/Normalized/
 **Preprocessed tiff images**
 
 Tiff images preprocessed with CellProfiler3:
-* Single channel tiff files, as specified in the CellProfiler3 [cp3_preprocessing_cppipe](https://github.com/ciccalab/SIMPLI/wiki/Custom-CellProfiler3-pipelines-for-SIMPLI) pipeline.<br>
+* Single channel tiff files, as specified in the CellProfiler4 [cp4_preprocessing_cppipe](https://github.com/ciccalab/SIMPLI/wiki/Custom-CellProfiler4-pipelines-for-SIMPLI) pipeline.<br>
 The images are named according to this convention: `SAMPLE-LABEL-Preprocessed.tiff`
 
 The images have an associated metadata file: `preprocessed_tiff_metadata.csv`<br>
@@ -61,7 +56,7 @@ For each valid [comparison metadata column](https://github.com/ciccalab/SIMPLI/w
 Cell masks in uint16 tiff format. To each cell is associated a unique identity number from 1 to 2<sup>16</sup>-1. All the pixel belonging to a given cell have their value set to its identity number. Pixels not belonging to any cell are set to 0. These images are compatible with several other tools for downstream analysis including:
 * [Histocat](https://github.com/BodenmillerGroup/histoCAT) 
 * [cytomapper](https://github.com/BodenmillerGroup/cytomapper)
-* [CellProfiler3](https://github.com/BodenmillerGroup/cytomapper): The cells can be imported as objects from the image.
+* [CellProfiler4](https://github.com/BodenmillerGroup/cytomapper): The cells can be imported as objects from the image.
 
 The cell masks are saved in `$output_folder/Segmentation/SAMPLE/SAMPLE-Cell_Mask.tiff`
 The CellProfiler3 measurements by sample are saved in `$output_folder/Segmentation/SAMPLE/SAMPLE-Cells.csv`
@@ -73,8 +68,8 @@ The cell type level table is a .csv table with a row for each cell and the follo
 * `ImageNumber`: CellProfiler3 specific image identifier.
 * `ObjectNumber`: Unique identity number from 1 to 2<sup>16</sup>-1, matches the corresponding pixels in the cell masks.
 * `Metadata_sample_name`
-* CellProfiler3 area shape measurements (optional): Can be included if the user plans to use them for downstream analysis
-* CellProfiler3 marker intensity measurements:  Name used to identify the cell type during the analysis.
+* CellProfiler4 area shape measurements (optional): Can be included if the user plans to use them for downstream analysis
+* CellProfiler4 marker intensity measurements:  Name used to identify the cell type during the analysis.
 * `cell_type`: Name used to identify the cell type during the analysis.
 * `CellName`: Cell identity string in the form: `Metadata_sample_name`_`ObjectNumber`
 
@@ -106,13 +101,13 @@ The Cell clustering level table is a .csv table with a row for each cell in the 
 * `CellName`: Cell identity string in the form: `Metadata_sample_name`_`ObjectNumber`
 * `Metadata_sample_name`
 * Clustering resolution columns: res-RESOLUTION-ids for each [clustered cell type](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file). Clusters are numbered from 0, the same numbering is used in the plots.  
-* `ImageNumber`: CellProfiler3 specific image identifier.
+* `ImageNumber`: CellProfiler4 specific image identifier.
 * `ObjectNumber`: Unique identity number from 1 to 2<sup>16</sup>-1, matches the corresponding pixels in the cell masks.
-* CellProfiler3 area shape measurements (optional): Can be included if the user plans to use them for downstream analysis
-* CellProfiler3 marker intensity measurements:  Name used to identify the cell type during the analysis.
+* CellProfiler4 area shape measurements (optional): Can be included if the user plans to use them for downstream analysis
+* CellProfiler4 marker intensity measurements:  Name used to identify the cell type during the analysis.
 * `cell_type`: Name used to identify the cell type during the analysis.
 
-The exact set of fields and their order depends on the CellProfiler3 [pipeline](https://github.com/ciccalab/SIMPLI/wiki/Custom-CellProfiler3-pipelines-for-SIMPLI) `params.cp3_segmentation_cppipe`<br>
+The exact set of fields and their order depends on the CellProfiler4 [pipeline](https://github.com/ciccalab/SIMPLI/wiki/Custom-CellProfiler4-pipelines-for-SIMPLI) `params.cp4_segmentation_cppipe`<br>
 The annotated cell table is saved at: `$output_folder/Cell_Clusters/clustered_cells.csv`
 The same data in .csv and .RData format ([Seruat object](https://github.com/satijalab/seurat/wiki/Seurat)) is saved separately by cell type in: `$output_folder/Cell_Clusters/CELL_TYPE`
 

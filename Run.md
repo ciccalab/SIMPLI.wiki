@@ -23,10 +23,10 @@ See [the input page](https://github.com/ciccalab/SIMPLI/wiki/Input#metadata-file
 
 ### Processing
 These parameters specify the paths to the two CellProfiler3 pipeline files used by SIMPLI:
-* `cp3_preprocessing_cppipe` = `"single_preprocessing_example.cppipe"`         
-* `cp3_segmentation_cppipe` = `"example_segmentation_pipeline.cppipe"`
+* `cp4_preprocessing_cppipe` = `"single_preprocessing_example.cppipe"`         
+* `cp4_segmentation_cppipe` = `"example_segmentation_pipeline.cppipe"`
 
-See [the CellProfiler3 pipelines page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler3-pipelines) for the requirements of a SIMPLI compatible CellProfiler3 pipeline.
+See [the CellProfiler4 pipelines page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler3-pipelines) for the requirements of a SIMPLI compatible CellProfiler4 pipeline.
 
 ### Visualization
 These parameters specify the colors used to generate the gradients representing different levels of gene expression in UMAPs and Heatmaps:                                                                             
@@ -54,8 +54,8 @@ params.output_folder ="VALUE"
 params.channel_metadata = "VALUE"                                         
 params.raw_metadata_file = "VALUE"                                         
 params.tiff_type = "single"                                                                                             
-params.cp3_preprocessing_cppipe = "VALUE"                                 
-params.cp3_segmentation_cppipe = "VALUE"                              
+params.cp4_preprocessing_cppipe = "VALUE"                                 
+params.cp4_segmentation_cppipe = "VALUE"                              
 params.area_measurements_metadata = "VALUE"                           
 params.cell_analysis_metadata = "VALUE"                                                                                                                                         params.high_color = "VALUE"                                                                                         
 params.mid_color = "VALUE"                                                                                         

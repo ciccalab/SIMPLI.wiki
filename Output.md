@@ -1,6 +1,59 @@
 # SIMPLI Output
 Outputs from all processes is found under the directory specified by the [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run/) `params.output_folder`.
 
+##1 Image extraction and prerpocessing workflows
+### 1.1 Raw data conversion
+*tiff images = converted tiff images (1 ome.tiff or multiple single tiffs) ["${sample_name}*raw*tiff"]         
+*converted image metadata = metadata file for the converted tiff images ["${sample_name}-raw_tiff_metadata.csv"]
+ 
+### 1.2 Image Normalization{                                                      
+     normalized_tiff_images = normalize_tiffs.out.normalized_tiff_images     
+     normalized_tiff_metadata = collect_normalized_tiff_metadata.out.normalized_tiff_metadata
+     cp4_normalized_tiff_metadata_by_sample = normalize_tiffs.out.cp4_normalized_tiff_metadata_by_sample
+                                                                                  
+ ### 1.3 Image Preprocessing                                                        
+     preprocessed_tiff_images = image_preprocessing.out.preprocessed_tiff_files
+     preprocessed_tiff_metadata = process_preprocessed_metadata.out.preprocessed_tiff_metadata
+     cp4_preprocessed_tiff_metadata_by_sample = process_preprocessed_metadata.out.cp4_preprocessed_tiff_metadata_by_sample
+
+## 2 Pixel-level Analysis
+### 2.1 Measure Areas
+    area_measurements = measure_positive_areas.out.area_measurements
+        
+### 2.1 Pixel-level analysis visualization                                                                       
+    area_plots =  area_visualization.out.area_plots  
+                                                                           
+## 3 Cell-level Analysis
+### 3.1 Cell Segmentation                                                           
+    cell_mask_tiffs = cell_segmentation.out.cell_mask_tiffs                 
+    unannotated_cell_data = collect_single_cell_data.out.unannotated_cell_data
+    cell_mask_metadata = collect_single_cell_data.out.cell_mask_metadata    
+
+### 3.1 Cell Type identification by Marker Expression                                         
+    annotated_cell_data = cell_type_identification_expression.out.annotated_cell_data
+
+### 3.2 Cell Type identification by Cell Masking
+    annotated_cell_data = cell_type_identification_mask.out.annotated_cell_data
+
+### 3.3 Cell Type Clustering
+    cluster_csv_files = cell_clustering.out.cluster_csv_files               
+    cluster_rdata_files = cell_clustering.out.cluster_rdata_files           
+    clustered_cell_data = collect_clustering_data.out.clustered_cell_data                                      
+
+### 3.4 Cell Type Visualization
+    cell_type_plots = cell_type_visualization.out.cell_type_plots           
+    cell_type_overlays = cell_type_visualization.out.cell_type_overlays     
+
+### 3.5 Cell Cluster Visualization                                                  
+    cell_cluster_plots = cell_cluster_visualization.out.cell_cluster_plots  
+
+
+
+
+
+
+
+
 ## 1. Raw data extraction output
 Raw images extracted from the raw data, according to the [raw_metadata_file and the tiff_type](https://github.com/ciccalab/SIMPLI/wiki/Run/) parameters, they can have the following formats:
 * .tiff: single channel tiff files,one for each of the selected channels.

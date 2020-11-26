@@ -2,9 +2,11 @@
 Outputs from all processes is found under the directory specified by the [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run/) `params.output_folder`.
 
 ##1 Image extraction and prerpocessing workflows
+
 ### 1.1 Raw data conversion
-*tiff images = converted tiff images (1 ome.tiff or multiple single tiffs) ["${sample_name}*raw*tiff"]         
-*converted image metadata = metadata file for the converted tiff images ["${sample_name}-raw_tiff_metadata.csv"]
+*tiff images = converted tiff images (one ome.tiff or multiple single tiffs) ["${sample_name}*raw*tiff"]    
+*converted image metadata = metadata file for the converted tiff images ["${sample_name}-raw_tiff_metadata.csv"]<br />
+Raw images extracted from the raw data, according to the [raw_metadata_file and the tiff_type](https://github.com/ciccalab/SIMPLI/wiki/Run/) parameters. If the output is in ome.tiff format 
  
 ### 1.2 Image Normalization{                                                      
      normalized_tiff_images = normalize_tiffs.out.normalized_tiff_images     

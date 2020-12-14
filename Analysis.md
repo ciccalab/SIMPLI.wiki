@@ -1,4 +1,3 @@
-![SIMPLI analysis steps](https://github.com/ciccalab/SIMPLI/blob/master/assets/SIMPLI.png)
 # 1. Raw data extraction
 # 2. Image preprocessing and Pixel analysis
 ## 2.1 Image preprocessing

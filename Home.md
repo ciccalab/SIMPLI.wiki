@@ -8,12 +8,3 @@ SIMPLI works on highly multiplexed imaging data and performs analysis at the cel
 
 ## Running SIMPLI
 SIMPLI is run as a Nextflow pipeline from the command line. [More details on running SIMPLI](https://github.com/ciccalab/SIMPLI/wiki/Run).
-
-
-## Outputs
-Like its workflow SIMPLIs output can be divided in three main parts:
-* Raw data extraction
-* Image preprocessing and pixel level analysis
-* Cell level analysis
-
-Outputs from all three steps is [described here](https://github.com/ciccalab/SIMPLI/wiki/Output).

@@ -8,20 +8,25 @@ SIMPLI currently operates on input images from Imaging Mass Cytometry experiment
 Support for other techniques (multiplex Immunofluorescence, ...) and file types (.ome.tiff, ...) will be implemented.
 
 ## Metadata files
-SIMPLI execution is controlled through 4 main configuration files in .csv tabular format, which can be edited with excel or any plain text editor. For examples see the the test dataset folder at: [example_data](https://github.com/ciccalab/SIMPLI/tree/master/test/metadata)
+SIMPLI execution is controlled through 4 main configuration files in .csv tabular format, which can be edited with excel or any plain text editor. For examples see the the test dataset folder at: [metadata](https://github.com/ciccalab/SIMPLI/tree/master/test/metadata)
 
 SIMPLI requires the following configuration files:
 
 ### Sample Metadata file
-This files provide the metadata for all the images that need to be extracted from the raw data. To each ROI is associated a row with
-the following required fields:
+This files provide the metadata for all the samples, each ROI is considered as a sample and is associated to a row with the following required fields:
 * `sample_name`: Identifier to be used to refer to this sample (ROI) in the analysis.
-* `roi_name`: Name of the ROI of interest, used to extract the ROI from .mcd files.
-* `raw_path`: Path to the raw data file containing this ROI.
 * `color`: Color used to represent this sample in plots, can be a [color name](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
 * `comparison` column:
     Each sample is associated a category name. To exclude a sample from the comparison, set its field to "NA". Pairwise comparisons will be made only if the column contains two category names("NA" excluded). 
  
+### Raw Metadata file
+This files provide the metadata for all the images that need to be extracted from the raw imaging mass cytometry data (.mcd or .txt format). To each ROI is associated a row with
+the following required fields:
+* `sample_name`: Identifier to be used to refer to this sample (ROI) in the analysis.
+* `roi_name`: Name of the ROI in the mcd file. This field can be left blank if the input is in .txt format.
+* `file_name`: Path to the .mcd or .txt input file. It can be an absolute path or a relative path from SIMPLI's execution directory.
+
+
 ### Channel Metadata file
 This files provide the metadata for all the channels that need to be extracted from the raw data. These channels must be present in all
 the samples included in the analysis. To each channel is associated a row with two required fields:

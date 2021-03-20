@@ -9,7 +9,7 @@ SIMPLI relies on Nextflow DSL2 syntax and requires nextflow >= 20.07.1
 ## Installation
 1. Install Singularity and add it to $PATH:
     
-    [How to install singularity.](https://sylabs.io/guides/3.2/user-guide/installation.html)
+    [How to install singularity.](https://sylabs.io/guides/3.7/admin-guide/installation.html)
 
 2. Install Nextflow and add it to $PATH:
     

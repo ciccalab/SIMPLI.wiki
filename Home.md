@@ -1,4 +1,6 @@
-# Documentation of SIMPLI: Single-cell Identification from MultiPLexed Images
+# SIMPLI: Single-cell Identification from MultiPLexed Images
+
+# Documentation
 
 ## Quick start
 To try SIMPLI:

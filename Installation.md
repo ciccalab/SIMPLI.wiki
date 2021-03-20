@@ -27,7 +27,7 @@ See the Nextflow documentation for more [details](https://www.nextflow.io/docs/l
 ## Test
 An example workflow can be run as a test with:
 
-`nextflow main.nf -c test/example_run.config`
+`nextflow main.nf -profile test`
 From the directory SIMPLI is installed in.
 
-See the [example analysis](https://github.com/ciccalab/SIMPLI/wiki/Example-analysis) page for more details.
+See the [example analysis page](https://github.com/ciccalab/SIMPLI/wiki/Example-analysis) for more details.

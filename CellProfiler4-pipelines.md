@@ -4,8 +4,8 @@ SIMPLI requires two CellProfiler4 pipelines:
 * Cell segmentation pipeline: specified by the `cp4_segmentation_cppipe` parameter.
 
 # SIMPLI compatible CellProfiler4 pipelines
-SIMPLI uses CellProfiler4 pipelines in .cppipe format built with CellProfiler4 versions >4.0.7
-To be compatible for use by SIMPLI a CellProfiler3 pipeline needs to be able to be run in a non interactive environment. Input images need to be loaded using the [LoadData module](http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.0.7/modules/fileprocessing.html#loaddata) instead of the Images, Metadata and NamesAndTypes modules. The pipeline should be designed to process images from one sample at a time, without any grouping. This is because, when possible, parallelization is achieved by running concurrently multiple instances of the pipeline on separate samples.
+SIMPLI uses CellProfiler4 pipelines in .cppipe format built with CellProfiler4 versions `>4.0.7`.  
+To be compatible for use by SIMPLI a CellProfiler4 pipeline needs to be able to be run in a non interactive environment. Input images need to be loaded using the `LoadData` [module](http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.0.7/modules/fileprocessing.html#loaddata) instead of the `Images`, `Metadata` and `NamesAndTypes` modules. The pipeline should be designed to process images from one sample at a time, without any grouping. This is because, when possible, parallelization is achieved by running concurrently multiple instances of the pipeline on separate samples.
 
 Additionally, the two pipelines have required output files and naming conventions described in the following sections.
 
@@ -33,16 +33,16 @@ These measurements are specified in the [cell types metadata](https://github.com
 
 ## Additional supported CellProfiler4 plugins
 Currently SIMPLI supports the following additional CellProfiler4 plugins from the [ImcPluginsCP](https://github.com/BodenmillerGroup/ImcPluginsCP) suite:
-cliprange.py
-correctspilloverapply.py
-correctspillovermeasurements.py
-cropimage.py
-exportvarcsv.py
-masktobinstack.py
-measureimageintensitymultichannel.py
-measureobjectintensitymultichannel.py
-saveobjectcrops.py
-smoothmultichannel.py
-stackimages.py
-summarizestack.py
-transformbinary.py
++ cliprange.py
++ correctspilloverapply.py
++ correctspillovermeasurements.py
++ cropimage.py
++ exportvarcsv.py
++ masktobinstack.py
++ measureimageintensitymultichannel.py
++ measureobjectintensitymultichannel.py
++ saveobjectcrops.py
++ smoothmultichannel.py
++ stackimages.py
++ summarizestack.py
++ transformbinary.py

@@ -19,7 +19,7 @@ params.PARAMETER_NAME ="VALUE"
 ```
 
 # SIMPLI Parameters
-SIMPLI accepts the following parameters (specified through the command line or a configuration file) with default values:
+SIMPLI accepts the following parameters (specified through the command line or a configuration file).
 
 ### Input
 These parameters specify the paths to the metadata files defining the samples and their associated images and channels:
@@ -50,26 +50,26 @@ Choose which steps of the analysis to skip. Valid values are `false` and `true`.
 + `skip_homotypic_visualization` = Do not plot the results of the homotypic interaction analysis.
 + `skip_heterotypic_visualization` = Do not plot the results of the heterotypic interaction analysis. 
 
-See [the analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for details on output paths and formatting.
+See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for details on each step of the analysis.
 
 ### Step Specific input files and metadata:
++ `normalized_metadata_file` = Metadata file for normalized tiff images.
++ `preprocessed_metadata_file` = Metadata file for preprocessed tiff images.
++ `single_cell_data_file` = File with single cell data. 
++ `annotated_cell_data_file` = File with single cell data annotated with cell identities.  
++ `clustered_cell_data_file` = File with single cell data annotated with cell phenotypes from unsupervised clustering.
++ `thresholded_cell_data_file` = File with single cell data annotated with cell phenotypes from expression thresholding.
++ `homotypic_interactions_file` = File with single cell data annotated with spatial cell clusters from the homotypic interaction analysis.
++ `heterotypic_interactions_file` = File with cell-cell distances from the heterotypic interaction analysis.
++ `single_cell_masks_metadata` = Metadata file associating each sample to a UINT16 TIFF cell mask.
++ `area_measurements_metadata` = Metadata file with the parameters for the  pixel-level analysis.
++ `cell_clustering_metadata` = Metadata file with the parameters for the cell phenotyping by unsupervised clustering.
++ `cell_thresholding_metadata` = Metadata file with the parameters for the cell phenotyping by expression thresholding. 
++ `cell_masking_metadata` = Metadata file with the parameters for cell masking.
++ `homotypic_interactions_metadata` = Metadata file with the parameters for the homotypic interaction analysis.
++ `heterotypic_interactions_metadata` = Metadata file with the parameters for the heterotypic interaction analysis.
 
-+ `tiff_input_metadata_file` = null
-+ `normalized_metadata_file` = null 
-+ `preprocessed_metadata_file` = null 
-+ `single_cell_data_file` = null
-+ `annotated_cell_data_file` = null
-+ `clustered_cell_data_file` = null 
-+ `thresholded_cell_data_file` = null 
-+ `single_cell_masks_metadata` = null
-+ `homotypic_interactions_file` = null
-+ `heterotypic_interactions_file` = null
-+ `area_measurements_metadata = "$projectDir/test/metadata/marker_area_metadata.csv"
-+ `cell_clustering_metadata = "$projectDir/test/metadata/cell_clustering_metadata.csv"
-+ `cell_thresholding_metadata = "$projectDir/test/metadata/cell_thresholding_metadata.csv"
-+ `cell_masking_metadata = "$projectDir/test/metadata/cell_masking_metadata.csv"
-+ `homotypic_interactions_metadata = "$projectDir/test/metadata/homotypic_interactions_metadata.csv"
-+ `heterotypic_interactions_metadata = "$projectDir/test/metadata/heterotypic_interactions_metadata.csv"
+See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for the required inputs of each step of the analysis and their required fields and formats.
 
 ### CellProfiler4 pipelines
 These parameters specify the paths to the CellProfiler4 pipeline files:
@@ -90,4 +90,4 @@ Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or he
 + `output_folder` = Specifies the path where all output will be collected.  
 + `tiff_type` = `single` or `ome`. Output the preprocessed images as multiple single-channel tiff files, or as a single multi-channel .ome.tiff image.
      
-See [the output page](https://github.com/ciccalab/SIMPLI/wiki/Output) for details on output paths and formatting.                   
+See the [output page](https://github.com/ciccalab/SIMPLI/wiki/Output) for details on output paths and formatting.                   

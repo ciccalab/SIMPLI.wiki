@@ -4,61 +4,90 @@ SIMPLI is run as a Nextflow pipeline:
 
 `nextflow run PATH_TO_SIMPLI/main.nf [COMMAND_LINE_ARGUMENTS] [NEXTFLOW_OPTIONS]`
 
-The most recent version of SIMPLI be downloaded and run from directly from this repository with:
+The most recent version of SIMPLI be downloaded and run from directly from this repository with:  
 `nextflow run ciccalab/SIMPLI [COMMAND_LINE_ARGUMENTS] [NEXTFLOW_OPTIONS]`
 
 See the Nextflow documentation for more [details](https://www.nextflow.io/docs/latest/sharing.html). 
 
-## Command Line Parameters
-SIMPLI accepts the following command line parameters with default values:
-
-### Input
-These parameters specify the paths to the four metadata files:
-* `raw_metadata_file` = `"$baseDir/example_data/sample_metadata.csv"`                                             
-* `channel_metadata` = `"$params.data_folder/channel_metadata.csv"`            
-* `area_measurements_metadata` = `"$baseDir/example_data/marker_area_metadata.csv"`
-* `cell_threshold_metadata` = `"$baseDir/example_data/cell_threshold_metadata.csv"`
-
-See [the input page](https://github.com/ciccalab/SIMPLI/wiki/Input#metadata-files) for their fields and formatting.
-
-### Processing
-These parameters specify the paths to the two CellProfiler4 pipeline files used by SIMPLI:
-* `cp4_preprocessing_cppipe` = `"single_preprocessing_example.cppipe"`         
-* `cp4_segmentation_cppipe` = `"example_segmentation_pipeline.cppipe"`
-
-See the [CellProfiler4 pipelines page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines) for the requirements of a SIMPLI compatible CellProfiler4 pipeline.
-
-### Visualization
-These parameters specify the colors used to generate the gradients representing different levels of gene expression in UMAPs and Heatmaps:                                                                             
-* `high_color` = `"'#FF0000'"`                                                 
-* `mid_color` = `"'#FFFFFF'"  `                                                
-* `low_color` = `"'#0000FF'" `
-
-Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
-
-### Output
-* `output_folder` = `"$baseDir/example_output"`        
-   Specifies the path where all output will be collected.  
-* `tiff_type` = `"single"`
-   Output the preprocessed images as multiple single channel tiff files, or as a single multichannel .ome.tiff image.
-     
-See [the output page](https://github.com/ciccalab/SIMPLI/wiki/Onput) for details on output paths and formatting.
-                    
 ## Configuration file
 In alternative all command line parameters can be specified through a configuration file:
 `nextflow run main.nf -c CONFIGURATION_FILE`
 
 Parameters in the configuration file are specified in this format:
 ```
-params.output_folder ="VALUE"                                                                         
-params.channel_metadata = "VALUE"                                         
-params.raw_metadata_file = "VALUE"                                         
-params.tiff_type = "single"                                                                                             
-params.cp4_preprocessing_cppipe = "VALUE"                                 
-params.cp4_segmentation_cppipe = "VALUE"                              
-params.area_measurements_metadata = "VALUE"                           
-params.cell_analysis_metadata = "VALUE"                                                                                                                                         params.high_color = "VALUE"                                                                                         
-params.mid_color = "VALUE"                                                                                         
-params.low_color = "VALUE" 
+params.PARAMETER_NAME ="VALUE"
 ```
-Colors in hexadecimal format should be double quoted like this `"'#0000FF'"`. 
+
+# SIMPLI Parameters
+SIMPLI accepts the following parameters (specified through the command line or a configuration file) with default values:
+
+### Input
+These parameters specify the paths to the metadata files defining the samples and their associated images and channels:
+* `sample_metadata_file` = Metadata file defining all the samples used in the analysis.   
+* `tiff_input_metadata_file` = Metadata file for TIFF input (single- or multi-channel).
+* `raw_metadata_file` = Metadata file for  in input of Imaging Mass Cytometry data.                                             
+* `channel_metadata` = Metadata file defining the channels for Imaging Mass Cytometry input data.
+       
+See [the input page](https://github.com/ciccalab/SIMPLI/wiki/Input#metadata-files) for their fields and formatting.
+
+### Selection of analysis steps
+Choose which steps of the analysis to skip. Valid values are `false` and `true`.
++ `skip_conversion` = Do not perform the extraction of TIFF images from Imaging Mass Cytometry input data.  
++ `skip_normalization` = Do not perform the 99th percentile normalization of the images by channnel and by sample.
++ `skip_preprocessing` = Do not perform image preprocessing with CellProfiler4.
++ `skip_area` = Do not perform the pixel-level analysis. 
++ `skip_segmentation` = Do not perform cell segmentation with CellProfiler4.
++ `skip_cell_type_identification` = Do not perform cell masking.
++ `skip_cell_clustering` = Do not perform cell phenotyping by unsupervised clustering.
++ `skip_cell_thresholding` = Do not perform cell phenotyping by expression thresholding. 
++ `skip_homotypic_interactions` = Do not perform homotypic interaction analysis. 
++ `skip_heterotypic_interactions` = Do not perform heterotypic interaction analysis. 
++ `skip_visualization` = Do not perform any of the following visualization steps. 
++ `skip_area_visualization` = Do not plot the results of the pixel-level analysis.
++ `skip_type_visualization` = Do not plot the results of the cell masking.
++ `skip_cluster_visualization` = Do not plot the results of the cell phenotyping by unsupervised clustering.
++ `skip_thresholding_visualization` = Do not plot the results of the cell phenotyping by expression thresholding.
++ `skip_homotypic_visualization` = Do not plot the results of the homotypic interaction analysis.
++ `skip_heterotypic_visualization` = Do not plot the results of the heterotypic interaction analysis. 
+
+See [the analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for details on output paths and formatting.
+
+### Step Specific input files and metadata:
+
++ `tiff_input_metadata_file` = null
++ `normalized_metadata_file` = null 
++ `preprocessed_metadata_file` = null 
++ `single_cell_data_file` = null
++ `annotated_cell_data_file` = null
++ `clustered_cell_data_file` = null 
++ `thresholded_cell_data_file` = null 
++ `single_cell_masks_metadata` = null
++ `homotypic_interactions_file` = null
++ `heterotypic_interactions_file` = null
++ `area_measurements_metadata = "$projectDir/test/metadata/marker_area_metadata.csv"
++ `cell_clustering_metadata = "$projectDir/test/metadata/cell_clustering_metadata.csv"
++ `cell_thresholding_metadata = "$projectDir/test/metadata/cell_thresholding_metadata.csv"
++ `cell_masking_metadata = "$projectDir/test/metadata/cell_masking_metadata.csv"
++ `homotypic_interactions_metadata = "$projectDir/test/metadata/homotypic_interactions_metadata.csv"
++ `heterotypic_interactions_metadata = "$projectDir/test/metadata/heterotypic_interactions_metadata.csv"
+
+### CellProfiler4 pipelines
+These parameters specify the paths to the CellProfiler4 pipeline files:
++ `cp4_preprocessing_cppipe` =         
++ `cp4_segmentation_cppipe` = 
+
+See the [CellProfiler4 pipelines page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines) for the requirements of a SIMPLI compatible CellProfiler4 pipeline.
+
+### Visualization
+These parameters specify the colors used to generate the gradients representing different levels of gene expression in UMAPs and Heatmaps:                                                                             
++ `high_color` = `"'#FF0000'"`                                                 
++ `mid_color` = `"'#FFFFFF'"  `                                                
++ `low_color` = `"'#0000FF'" `
+
+Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
+
+### Output
++ `output_folder` = Specifies the path where all output will be collected.  
++ `tiff_type` = `single` or `ome`. Output the preprocessed images as multiple single-channel tiff files, or as a single multi-channel .ome.tiff image.
+     
+See [the output page](https://github.com/ciccalab/SIMPLI/wiki/Output) for details on output paths and formatting.                   

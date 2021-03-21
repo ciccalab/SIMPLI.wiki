@@ -90,4 +90,14 @@ Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or he
 + `output_folder` = Specifies the path where all output will be collected.  
 + `tiff_type` = `single` or `ome`. Output the preprocessed images as multiple single-channel tiff files, or as a single multi-channel .ome.tiff image.
      
-See the [output page](https://github.com/ciccalab/SIMPLI/wiki/Output) for details on output paths and formatting.                   
+See the [output page](https://github.com/ciccalab/SIMPLI/wiki/Output) for details on output paths and formatting.    
+
+# SIMPLI in HPC environments
+
+SIMPLI can be run in High Performance Computing (HPC) environments using Nextflow to automatically manage job submission.
+The `nextflow.config` file defines three execution profiles:
++ `local` = Execute all processes on the local machine.
++ `sge` = Profile for job submission on (Open Grid Scheduler/Grid Enginer)[http://gridscheduler.sourceforge.net/documentation.html] based clusters.
++ `slurm` = Profile for job submission on (Slurm Workload Manager)[https://slurm.schedmd.com/documentation.html] based clusters.
+
+These profiles define a minimum set of options which can be further expanded to suit the configuration of specific computing platforms or analysis. Additional profiles can also be defined by the user.

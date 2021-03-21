@@ -28,7 +28,7 @@ These parameters specify the paths to the metadata files defining the samples an
 * `raw_metadata_file` = Metadata file for  in input of Imaging Mass Cytometry data.                                             
 * `channel_metadata` = Metadata file defining the channels for Imaging Mass Cytometry input data.
        
-See [the input page](https://github.com/ciccalab/SIMPLI/wiki/Input#metadata-files) for their fields and formatting.
+See the [input page](https://github.com/ciccalab/SIMPLI/wiki/Input#metadata-files) for their fields and formatting.
 
 ### Selection of analysis steps
 Choose which steps of the analysis to skip. Valid values are `false` and `true`.

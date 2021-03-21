@@ -25,6 +25,7 @@ SIMPLI works on highly multiplexed imaging data and can process input files in t
 * Multi-channel OME-TIFF files.
 * TXT acquisition files from Imaging Mass Cytometry experiments.
 * MCD acquisition files from Imaging Mass Cytometry experiments.
+
 For more information on input files, see the [input page](https://github.com/ciccalab/SIMPLI/wiki/Input).
 
 ### Analysis Workflow

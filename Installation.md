@@ -24,6 +24,10 @@ In alternative, the most recent version of SIMPLI be downloaded and run from dir
 
 See the Nextflow documentation for more [details](https://www.nextflow.io/docs/latest/sharing.html). 
 
+
+## SIMPLI in HPC environments
+SIMPLI can be run in High Performance Computing (HPC) environments using Nextflow to automatically manage job submission. See the [run page](https://github.com/ciccalab/SIMPLI/wiki/Run#simpli-in-hpc-environments) for details on the available profiles.
+
 ## Test
 An example workflow can be run as a test with:
 

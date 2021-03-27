@@ -46,7 +46,6 @@ The output of this process is located at: `$output_folder/Images/Raw/`
 
 This process can be skipped by setting the `skip_conversion` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
-
 ## A.2) Image normalisation <a name="#image_normalisation"></a>
 This process performs 99th percentile normalisation of the raw tiff images generated in the [Image extraction](##image_extraction) process or specified by the user with if the [image extraction](##image_extraction) process is skipped.
 
@@ -108,7 +107,6 @@ This process measures the areas of interest and normalises them on the selected 
 
 `marker` and `main_marker` value should be either a value from the `label` column of the `preprocessed_metadata_file` or a combination of those values with logical operators (AND = `&`, OR = `|`, NOT = `!`, `()` = round brackets). 
 
-
 **Outputs:**
 The area measurements are saved in `$output_folder/area_measurements.csv`. The file has the following columns: 
 * `sample_name` = Sample name.
@@ -148,45 +146,151 @@ The output of this process is located at: `$output_folder/Plots/Area_Plots/Boxpl
 This process can be skipped by setting the `skip_area_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 # C) Cell-based analysis <a name="cell_analysis"></a>
+The cell-based analysis aims to investigate the qualitative and quantitative cell representation within the imaged tissue through (1) cell segmentation, cell phenotyping by unsupervised clustering or expression thresholding and spatial analysis of cell densities (homotypic spatial analysis) and distances (heterotypic spatial analysis).
+The steps of the cell-based analysis are:
++ Single-cell data extraction:
+   + (C.1) [Cell segmentation](##cell_segmentation)
+   + (C.2) [Cell masking](##cell_masking)
+   + (C.3) [Cell masking visualisation](##cell_masking_visualisation)
++ Cell phenotyping:
+   + (C.4A.1) [Unsupervised clustering](##unsupervised_clustering)
+   + (C.4A.2) [Unsupervised clustering visualisation](##unsupervised_clustering_visualisation)
+   + (C.4B.1) [Expression thresholding](##expression_thresholding)
+   + (C.4B.2) [Expression thresholding visualisation](##expression_thresholding_visualisation)
++ Spatial analysis:
+   + (C.5A.1) [Homotypic spatial analysis](##homotypic_spatial_analysis)
+   + (C.5A.2) [Homotypic spatial analysis visualisation](##homotypic_spatial_analysis_visualisation)
+   + (C.5B.1) [Heterotypic spatial analysis](##heterotypic_spatial_analysis)
+   + (C.5B.2) [Heterotypic spatial analysis visualisation](##heterotypic_spatial_analysis_visualisation)
 
 ## C.1) Cell segmentation <a name="#cell_segmentation"></a>
-**Cell masks**
-Cell masks in uint16 tiff format. To each cell is associated a unique identity number from 1 to 2<sup>16</sup>-1. All the pixel belonging to a given cell have their value set to its identity number. Pixels not belonging to any cell are set to 0. These images are compatible with several other tools for downstream analysis including:
-* [Histocat](https://github.com/BodenmillerGroup/histoCAT) 
-* [cytomapper](https://github.com/BodenmillerGroup/cytomapper)
-* [CellProfiler4](https://github.com/BodenmillerGroup/cytomapper): The cells can be imported as objects from the image.
+Generate single-cell data is `.csv` format and the cell masks in tiff format. The input data for this process can be derived from:  
++ images generated in the [image thresholding and masking](##image_thresholding_and_masking) process.
++ images specified by the user with the `preprocessed_metadata_file` file if the [image thresholding and masking](##image_thresholding_and_masking) process is skipped.
 
-The cell masks are saved in `$output_folder/Segmentation/SAMPLE/SAMPLE-Cell_Mask.tiff`
-The CellProfiler3 measurements by sample are saved in `$output_folder/Segmentation/SAMPLE/SAMPLE-Cells.csv`
+**Inputs and parameters:**
++ `preprocessed_metadata_file` with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `cp4_segmentation_cppipe` Path to the CellProfiler4 pipeline file used for cell segmentation. See the [CellProfiler4 pipeline page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines#cell-segmentation-pipeline) for its requirements.
+
+**Outputs:**
++ **Single cell data**:
+    + Single cell data for all samples: `$output_folder/Segmentation/unannotated_cells.csv`
+    + Single cell data for each sample separately: `$output_folder/Segmentation/sample_name/sample_name-Cells.csv` 
+   
+    The single-cell data is a.csv table with a row for each cell and the following annotations:
+    + `ImageNumber`: CellProfiler4 specific image identifier.
+    + `ObjectNumber`: Unique identity number from 1 to 216-1, matches the corresponding pixels in the cell masks.
+    + `Metadata_sample_name`: Matching the `sample_name` values in the `preprocessed_metadata_file`.
+    + `Location_Center_X` and `Location_Center_Y`: Location of the cell centroid in the image in pixel, used for both the homotypic and heterotypic spatial analyses.
+    + [CellProfiler4 marker intensity measurements](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.0.7/modules/measurement.html#measureobjectintensity): Used for cell phenotyping by [Unsupervised clustering](##unsupervised_clustering) or by [Expression thresholding](##expression_thresholding)
+
+   The exact set of fields and their order depends on the CellProfiler4 pipeline used in the analysis.
+ 
++ **Cell masks**:  
+   Cell masks in uint16 tiff format: `$output_folder/Segmentation/sample_name/sample_name-Cell_Mask.tiff`
+   To each cell is associated a unique identity number from 1 to 2<sup>16</sup>-1. All the pixel belonging to a given cell have their value set to its identity number. Pixels not belonging to any cell are set to 0.  
+   These images are compatible with several other tools for downstream analysis including:
+   + [CellProfiler4](https://github.com/BodenmillerGroup/cytomapper): The cells can be imported as objects from the image.
+   + [Histocat](https://github.com/BodenmillerGroup/histoCAT) 
+   + [cytomapper](https://github.com/BodenmillerGroup/cytomapper)
+
+The output of this process is located at: `$output_folder/Segmentation/`  
+
+This process can be skipped by setting the `skip_segmentation` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 ## C.2) Cell masking <a name="#cell_masking"></a>
-The cell type level table is a .csv table with a row for each cell and the following annotations:
-* `ImageNumber`: CellProfiler3 specific image identifier.
-* `ObjectNumber`: Unique identity number from 1 to 2<sup>16</sup>-1, matches the corresponding pixels in the cell masks.
-* `Metadata_sample_name`
-* CellProfiler4 area shape measurements (optional): Can be included if the user plans to use them for downstream analysis
-* CellProfiler4 marker intensity measurements:  Name used to identify the cell type during the analysis.
-* `cell_type`: Name used to identify the cell type during the analysis.
-* `CellName`: Cell identity string in the form: `Metadata_sample_name`_`ObjectNumber`
+This process allows to identify cells belonging to different populations or tissue compartments according to the overlap of their areas with those of specific masks:
+ 
+The input images for this process can be derived from:  
++ images generated in the [image thresholding and masking](##image_thresholding_and_masking) process.
++ images specified by the user with the `preprocessed_metadata_file` file if the [image thresholding and masking](##image_thresholding_and_masking) process is skipped.  
 
-The exact set of fields and their order depends on the CellProfiler3 [pipeline](https://github.com/ciccalab/SIMPLI/wiki/Custom-CellProfiler3-pipelines-for-SIMPLI) `params.cp3_segmentation_cppipe`<br>
+The input cell masks for this process can be derived from:  
++ cell masks generated in the [cell segmentation](##cell_segmentation) process.
++ cell masks specified by the user with the `single_cell_masks_metadata` file if the [cell segmentation](##cell_segmentation) process is skipped.  
+
+The input cell data for this process can be derived from:  
++ cell data generated in the [cell segmentation](##cell_segmentation) process.
++ cell data specified by the user with the `preprocessed_metadata_file` file if the [cell segmentation](##cell_segmentation) process is skipped.
+
+**Inputs and parameters:**
++ `preprocessed_metadata_file` with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `single_cell_masks_metadata` with the following columns:
+    + `sample_name` = Sample name matching a value in the `preprocessed_metadata_file` file                                                                                                            
+    + `label` = `"Cell_Mask"`                                                                                            
+    + `file_name` = path to a cell mask in uint16 tiff format  
++ `single_cell_data_file` = A .csv file with the following columns:
+    + `Metadata_sample_name` = Sample name matching a value in the `preprocessed_metadata_file` file  
+    + `ObjectNumber` = Unique number identifying the pixel belonging to the cell in cell mask. 
++ `cell_masking_metadata` = A .csv file indicating which masks to use and which thresholds of overlap to apply, it should have the following columns:                                                                                  
+    + `cell_type` = name of the cell type being identified.                                                                                                           
+    + `threshold_marker` = marker to use as mask. It should match a value in the label column of the `preprocessed_metadata_file`. It can be a combination of markers specified with logical operators (AND = `&`, OR = `|`, NOT = `!`, `()` = round brackets).                                                                                                    
+    + `threshold_value` = 1 - fraction of area overlap between the cell and the mask. Cells whose area is overlapping the mask by a fraction higher than threshold marker are considered as positive.
+
+If a cell is positive for more than one cell type, than it is assigned to the cell type defined first (by row order) in the `cell_masking_metadata` file. Cells negative for all cell_types are marked as `UNASSIGNED`.        
+
+**Outputs:**  
+The annotated cell table is a .csv table with the same columns as the table plus the following annotations:
++ `cell_type`: Name used to identify the cell type during the analysis.
++ `CellName`: Unique Cell identity string in the form: `Metadata_sample_name_ObjectNumber`  
 The cell type level table is saved at: `$output_folder/annotated_cells.csv`
 
+This process can be skipped by setting the `skip_cell_type_identification` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
+
 ## C.3) Cell masking visualisation <a name="#cell_masking_visualisation"></a>
+
+This process allows to plot the results of the [cell masking](##cell_masking) process.
+The input cell masks for this process can be derived from:  
++ cell masks generated in the [cell segmentation](##cell_segmentation) process.
++ cell masks specified by the user with the `single_cell_masks_metadata` file if the [cell segmentation](##cell_segmentation) process is skipped.  
+
+The input cell data for this process can be derived from:  
++ cell data generated in the [cell segmentation](##cell_segmentation) process.
++ cell data specified by the user with the `preprocessed_metadata_file` file if the [cell segmentation](##cell_segmentation) process is skipped.
+
+**Inputs and parameters:**
++ `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis.
++ `single_cell_masks_metadata` with the following columns:
+    + `sample_name` = Sample name matching a value in the `sample_metadata_file` file                                                                                                            
+    + `label` = `"Cell_Mask"`                                                                                                                  
+    + `file_name` = path to a cell mask in uint16 tiff format  
++ `annotated_cell_data_file` = A .csv file with the following columns:
+    + `Metadata_sample_name` = Sample name matching a value in the `sample_metadata_file` file  
+    + `cell_type` = name of the cell type being identified.
++ `cell_masking_metadata` = A .csv file indicating which masks to use and which thresholds of overlap to apply, it should have the following columns:                                                                                  
+    + `cell_type` = name of the cell type being identified.                                                                                                           
+    + `threshold_marker` = marker to use as mask. It should match a value in the label column of the `preprocessed_metadata_file`. It can be a combination of markers specified with logical operators (AND = `&`, OR = `|`, NOT = `!`, `()` = round brackets).                                                                                                    
+    + `threshold_value` = 1 - fraction of area overlap between the cell and the mask. Cells whose area is overlapping the mask by a fraction higher than threshold marker are considered as positive.
+    + `color` = Color used to represent this cell type. Accepted values are color names or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA"). Cells of `cell_type` = `"UNASSIGNED"` are automatically assigned the color `"#888888".               ` 
+
+The annotated cell table is a .csv table with the same columns as the table plus the following annotations:
++ `cell_type`: Name used to identify the cell type during the analysis.
++ `CellName`: Unique Cell identity string in the form: `Metadata_sample_name_ObjectNumber`  
+The cell type level table is saved at: `$output_folder/annotated_cells.csv`      
+
+**Outputs:**  
 The cell type level plots are saved in `$output_folder/Plots/Cell_Type_Plots/` and they are divided in:
-* **Barplots:** `$output_folder/Plots/Cell_Type_Plots/Barplots/barplots.pdf`<br>
-    A .pdf file with barplots with the proportions of all cell types + unassigned cells in:
-    * Each sample: one bar per sample.
-    * Each category (optional): one bar per category, only for [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) with 2 categories.
++ **Barplots:** `$output_folder/Plots/Cell_Type_Plots/Barplots`
+    .pdf files with barplots with the proportions of all cell types + unassigned cells in:
+    + Each sample: one bar per sample.
+    + Category (optional): one bar per category, If the [comparison column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) in the `sample_metadata_file` file contains 2 categories.
+    The barplots are divided in the following .pdf files:
+        + `dodged_barplots.pdf` = dodged barplots including `"UNASSIGNED"` cells.
+        + `dodged_assigned_ony_barplots.pdf` = dodged barplots excluding `"UNASSIGNED"` cells.
+        + `stacked_barplots.pdf`  = stacked barplots including `"UNASSIGNED"` cells.
+        + `stacked_assigned_only_barplots.pdf`  = stacked barplots excluding `"UNASSIGNED"` cells.
 
-* **Overlays:** `$output_folder/Plots/Cell_Type_Plots/Overlays/`
-    * One overlay-SAMPLE.tiff image per sample. Each cell is coloured by cell type according to the color specified in the [cell types metadata file](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file)
-    * overlay_legend.pdf: legend mapping each cell type to its color. 
++ **Overlays:** `$output_folder/Plots/Cell_Type_Plots/Overlays/`  
+    + One overlay-sample_name.tiff image per sample. Each cell is coloured by cell type according to the color specified in the [cell types metadata file](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file)
+    + overlay_legend.pdf: legend mapping each cell type to its color. 
 
-* **Boxplots (Optional):** `$output_folder/Plots/Cell_Type_Plots/Boxplots/`<br>
-    For each [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) with 2 categories, a .pdf file 
-    is produced with one boxplot for each cell type + unassigned cells. The FDR is calculated with the Benjamini-Hochberg procedure. 
++ **Boxplots (Optional):** `$output_folder/Plots/Cell_Type_Plots/Boxplots/`  
+    If the [comparison column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) in the `sample_metadata_file` file contains 2 categories, a .pdf file is produced with one boxplot for each cell type + unassigned cells. The FDR is calculated with the Benjamini-Hochberg procedure. 
 
+This process can be skipped by setting the `skip_type_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
+
+
+***
 
 ## C.4A.1) Unsupervised clustering <a name="#unsupervised_clustering"></a>
 The Cell clustering level table is a .csv table with a row for each cell in the cell types that underwent clustering and the following annotations:

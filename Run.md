@@ -55,6 +55,7 @@ See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for de
 ### Step Specific input files and metadata:
 + `normalized_metadata_file` = Metadata file for normalized tiff images.
 + `preprocessed_metadata_file` = Metadata file for preprocessed tiff images.
++ `area_measurements` = File with area measurements data.               
 + `single_cell_data_file` = File with single cell data. 
 + `annotated_cell_data_file` = File with single cell data annotated with cell identities.  
 + `clustered_cell_data_file` = File with single cell data annotated with cell phenotypes from unsupervised clustering.

@@ -73,8 +73,8 @@ See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for th
 
 ### CellProfiler4 pipelines
 These parameters specify the paths to the CellProfiler4 pipeline files:
-+ `cp4_preprocessing_cppipe` =         
-+ `cp4_segmentation_cppipe` = 
++ `cp4_preprocessing_cppipe` = Path to the CellProfiler4 pipeline file used for image preprocessing.        
++ `cp4_segmentation_cppipe` = Path to the CellProfiler4 pipeline file used for cell segmentation.
 
 See the [CellProfiler4 pipelines page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines) for the requirements of a SIMPLI compatible CellProfiler4 pipeline.
 

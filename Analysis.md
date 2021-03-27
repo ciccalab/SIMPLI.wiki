@@ -4,7 +4,7 @@
     + (A.2) [Image normalisation](##image_normalisation)
     + (A.3) [Image thresholding and masking](##image_thresholding_and_masking)
 + B) [Pixel-based analysis](#pixel_analysis)
-    + (B.1) [Measurement of positve-marker areas](##measurement_of_positve_marker_areas)
+    + (B.1) [Measurement of positve-marker areas](##measurement_of_positive_marker_areas)
     + (B.2) [Pixel-based analysis visualisation](##pixel_analysis_visualisation)
 + C) [Cell-based analysis](#cell_analysis)
     + (C.1) [Cell segmentation](##cell_segmentation)
@@ -28,53 +28,124 @@ The first step in SIMPLI analysis workflow is the preprocessing of raw images an
 ## A.1) Image Extraction <a name="#image_extraction"></a>
 In this process tiff files are extracted from the raw acquisition data from imaging mass cytometry (IMC) experiments. This process should be skipped if the input data does not consist of raw IMC data. See the [input page](https://github.com/ciccalab/SIMPLI/wiki/Input) for more details.
 
-Inputs and parameters:
-+
-+
-+
+**Inputs and parameters:**
++ `raw_metadata_file`  with the [ROI metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#raw-imc-metadata-file).
++ `channel_metadata_file`  with the [metal and channel metadata]https://github.com/ciccalab/SIMPLI/wiki/Input#channel-metadata-file).
++ `tiff_type` type of tiff [output](https://github.com/ciccalab/SIMPLI/wiki/Run#output) (`"single"` or `"ome"`).  
 
-Outputs:
-+ Images: Images can be output in two different formats:
-    + single channel tiff files (one for each of the selected channels)
-    + .ome.tiff files (one per sample, the order of channels is the same as in the the `channel_metadata` file).
-+ Metadata: Metadata for each image: raw_tiff_metadata.csv
+**Outputs:**
++ Images: Images (uncompressed 16 bit tiff) can be output in two different formats:
+    + single channel tiff files (one for each of the selected channels) (`$output_folder/Images/Raw/sample_name/sample_name-label-raw.tiff             `)
+    + .ome.tiff files (one per sample, the order of channels is the same as in the the `channel_metadata` file). (`$output_folder/Images/Raw/sample_name/sample_name-all_raw.ome.tiff`)
++ Metadata:
+    + Metadata for all images from all samples: `$output_folder/Images/Raw/raw_tiff_metadata.csv`  
+    + By sample metadata for the raw images is also output at at:  
+      `$output_folder/Images/Raw/sample_name/sample_name-raw_tiff_metadata.csv` 
 
-The output of this process is located at: `$output_folder/Images/Raw/`
+The output of this process is located at: `$output_folder/Images/Raw/`  
+
+This process can be skipped by setting the `skip_conversion` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 
 ## A.2) Image normalisation <a name="#image_normalisation"></a>
-Normalized tiff images, according to the [raw_metadata_file and the tiff_type](https://github.com/ciccalab/SIMPLI/wiki/Run/) parameters, they can have the following formats:
-* .tiff: single channel tiff files, one for each of the selected channels.
-* .ome.tiff: one file, order of channels in the .ome.tiff file is the same as the metadata file.
+This process performs 99th percentile normalisation of the raw tiff images generated in the [Image extraction](##image_extraction) process or specified by the user with if the [image extraction](##image_extraction) process is skipped.
 
-The images have an associated metadata file: `normalized_tiff_metadata.csv`<br>
-These images and their metadata are saved at: `$output_folder/Images/Normalized/`
+**Inputs and parameters:**
++ `raw_metadata_file`  with the [raw tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `tiff_type` type of tiff [output](https://github.com/ciccalab/SIMPLI/wiki/Run#output) (`"single"` or `"ome"`).  
+
+**Outputs:**
++ Normalised Images: Images (uncompressed 16 bit tiff) can be output in two different formats:
+    + single channel tiff files (one for each of the selected channels) (`$output_folder/Images/Normalized/sample_name/sample_name-label-normalized.tiff             `)
+    + .ome.tiff files (one per sample, the order of channels is the same as in the the `channel_metadata` file). (`output_folder/Images/Normalized/sample_name/sample_name-ALL-normalized.ome.tiff`)
++ Metadata:
+   + Metadata for all images from all samples: `$output_folder/Images/Normalized/normalized_tiff_metadata.csv`  
+   + By sample metadata for the raw images is also output at at:  
+       + `$output_folder/Images/Raw/sample_name/sample_name-normalized_tiff_metadata.csv` in long format.
+       + `$output_folder/Images/Raw/sample_name/sample_name-normalized_tiff_metadata.csv` in CellProfiler4 compatible wide format.
+
+The output of this process is located at: `$output_folder/Images/Normalized/`  
+
+This process can be skipped by setting the `skip_normalization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 ## A.3) Image thresholding and masking <a name="#image_thresholding_and_masking"></a>
-Tiff images preprocessed with CellProfiler3:
-* Single channel tiff files, as specified in the CellProfiler4 [cp4_preprocessing_cppipe](https://github.com/ciccalab/SIMPLI/wiki/Custom-CellProfiler4-pipelines-for-SIMPLI) pipeline.<br>
-The images are named according to this convention: `SAMPLE-LABEL-Preprocessed.tiff`
 
-The images have an associated metadata file: `preprocessed_tiff_metadata.csv`<br>
-These images and their metadata are saved at: `$output_folder/Images/Preprocessed/`
+This process is used to perform the image preprocessing that will generate the final images, which can then be used as input for the [pixel-based](#pixel_analysis) or the [cell-based](#cell_analysis) analysis. The input images for this process can be derived from:
++ images generated in the [Image normalisation](##image_normalisation) process.
++ images generated in the [Image extraction](##image_normalisation) process if the [Image normalisation](##image_normalisation) process is skipped.
++ images specified by the user with the `normalized_metadata_file` file if the [image extraction](##image_extraction) and the [image normalisation](##image_normalisation) processes are skipped.
+
+**Inputs and parameters:**
++ `cp4_preprocessing_cppipe` Path to the CellProfiler4 pipeline file used for image preprocessing. See the [CellProfiler4 pipeline page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines#image-preprocessing-pipeline) for its requirements.
++ `normalized_metadata_file` with the [raw tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
+
+**Outputs:**
++ Preprocessed Images: (uncompressed 16 bit single-channel tiff)  
+    `$output_folder/Images/Preprocessed/sample_name/sample_name-label-Preprocessed.tiff`
++ Metadata:
+    + Metadata for all images from all samples `$output_folder/Images/Preprocessed/preprocessed_tiff_metadata.csv`  
+    + By sample metadata for the raw images is also output at at:  
+       + `$output_folder/Images/Preprocessed/sample_name/sample_name-preprocessed_metadata.csv` in long format.
+       + `$output_folder/Images/Preprocessed/sample_name-cp4-preprocessed_metadata.csv` in CellProfiler4 compatible wide format.
+
+The output of this process is located at: `$output_folder/Images/Preprocessed/`  
+
+This process can be skipped by setting the `skip_preprocessing` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 # B) Pixel-based analysis <a name="pixel_analysis"></a>
+The pixel-based approach implemented in SIMPLI enables the quantification of pixels which are positive for a specific marker or combination of markers. These marker-positive areas can be normalised over the area of the whole image, or the areas of an image mask defined by a the combination of any of the input images with logical operators.
 
-## B.1) Measurement of positve-marker areas <a name="#measurement_of_positve_marker_areas"></a>
+## B.1) Measurement of positve-marker areas <a name="#measurement_of_positive_marker_areas"></a>
+This process measures the areas of interest and normalises them on the selected image masks according to the input metadata. The input images for this process can be derived from:
++ images generated in the [image thresholding and masking](##image_thresholding_and_masking) process.
++ images specified by the user with the `preprocessed_metadata_file` file if the [image thresholding and masking](##image_thresholding_and_masking) process is skipped.
 
+**Inputs and parameters:**
++ `preprocessed_metadata_file` with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `area_measurements_metadata` Path to the `area_measurements_metadata` file, it has two columns:
+    + `marker` = Marker or combination of markers whose area should be measured.
+    + `main_marker` = Marker or combination of markers whose area should be used to normalise the area of marker. If `main_marker` is the same as `marker` then the whole area of the image is used for normalisation.  
+
+`marker` and `main_marker` value should be either a value from the `label` column of the `preprocessed_metadata_file` or a combination of those values with logical operators (AND = `&`, OR = `|`, NOT = `!`, `()` = round brackets). 
+
+
+**Outputs:**
 The area measurements are saved in `$output_folder/area_measurements.csv`. The file has the following columns: 
-* sample_name
-* main_marker = combination of markers used to normalize the `marker` `area`.
-* marker = main combination of markers measured.
-* area = Area positive for the `marker` combination of markers.
-* main_marker_area = Area positive for the `main_marker` combination of markers.
-* total_ROI_area = Total area of the ROI.
-* percentage = `marker` / `main_marker` * 100.
+* `sample_name` = Sample name.
+* `main_marker` = Combination of markers used to normalize the `marker` `area`.
+* `marker` = Main combination of markers measured.
+* `area` = Area positive for the `marker` combination of markers.
+* `main_marker_area` = Area positive for the `main_marker` combination of markers.
+* `total_ROI_area` = Total image area for this sample.
+* `percentage` =  Area of the marker (`area`) / area of the main marker (`main_marker_area`) * 100.
 
 All areas are in pixel<sup>2</sup>.
+
+This process can be skipped by setting the `skip_area` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
+
 ## B.2) Pixel-based analysis visualisation <a name="#pixel_analysis_visualisation"></a>
-These boxplots are generated only if there is a [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) with 2 different categories of samples, and at least one sample per category.<br>
-For each valid [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) a pdf file for each `main_marker` is produced. The pdf contains one boxplot for each `marker` [associated](https://github.com/ciccalab/SIMPLI/wiki/Input#area-measurements-metadata-file) to that `main_marker`. The FDR is calculated using the Benjamini-Hochberg procedure for all the `markers` associated to a `main_marker`.
+Generate boxplots showing the comparisons of the distributions of normalised marker-positive areas between 2 categories of samples.
+The input data for this process can be derived from:
++ images generated in the [image thresholding and masking](##image_thresholding_and_masking) process.
++ images specified by the user with the `preprocessed_metadata_file` file if the [image thresholding and masking](##image_thresholding_and_masking) process is skipped.
+
+**Inputs and parameters:**
++ `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis.
++ `area_measurements_file` Path to the `area_measurements_file` it should have the following columns:
+   + `sample_name` = Sample name, should match a value in the `sample_metadata_file`[metadata file](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file).
+   + `main_marker` = Marker or combination of marker used for normalisation. 
+   + `marker` = Marker or combination of marker used to calculate the area.
+   + `percentage` = Area of the marker / area of the main marker * 100.  
+
+FDR is calculated using the number of different `marker` values for each value of `main_marker`.
+
+**Outputs:**
+The area measurements are saved in `$output_folder/Plots/Area_Plots/Boxplots/` a separate folder is created for each `main_marker`.
+For each `main_marker` a pdf file (`$output_folder/Plots/Area_Plots/Boxplots/main_marker/main_marker_area_boxplots.pdf`) containing a boxplot for each value of `marker` associated to that `main_marker`.
+
+The output of this process is located at: `$output_folder/Plots/Area_Plots/Boxplots/`  
+
+This process can be skipped by setting the `skip_area_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 # C) Cell-based analysis <a name="cell_analysis"></a>
 

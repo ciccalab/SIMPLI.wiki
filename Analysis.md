@@ -289,10 +289,29 @@ The cell type level plots are saved in `$output_folder/Plots/Cell_Type_Plots/` a
 
 This process can be skipped by setting the `skip_type_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
-
-***
-
 ## C.4A.1) Unsupervised clustering <a name="#unsupervised_clustering"></a>
+This process allows to perform unsupervised clustering on cells from one or more set of cells. The input cell data for this process can be derived from:  
++ cell data annotated in the [cell masking](##cell_masking) process.
++ cell data specified by the user with the `annotated_cell_data_file` file if the [cell masking](##cell_masking) process is skipped.
+
+**Inputs and parameters:**
++ `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis. If the value of the `comparison` column for the sample is `"NA"`all cells from the sample are excluded from the clustering. 
++ `annotated_cell_data_file` = A .csv file with the following columns:
+    + `Metadata_sample_name` = Sample name matching a value in the `sample_metadata_file` file  
+    + `cell_type` = name of the cell type being identified.
+    +  Columns with the expression values of the markers used for clustering, the names should match the `clustering_markers` column in the `annotated_cell_data_file` file.
++ `cell_clustering_metadata` metadata file with the parameters for the cell phenotyping by unsupervised clustering. It contains the following columns:
+    + `cell_type` = name of the cell type to use for phenotyping. Set to `"NA"` to use all cells in the sample. 
+    + `clustering_markers` = `@` separated list of markers to use for clustering. The markers must match a column name from the `annotated_cell_data_file`
+    + `clustering_resolutions` = `@` separated list of resolutions used to extract the clusters from the graph, use a value above (below) 1.0 if you want to obtain a larger (smaller) number of clusters. 
+
+See the original [Seurat function](https://github.com/satijalab/seurat/blob/v2.3.0/R/cluster_determination.R) for details.
+
+
+
+
+
+
 The Cell clustering level table is a .csv table with a row for each cell in the cell types that underwent clustering and the following annotations:
 * `CellName`: Cell identity string in the form: `Metadata_sample_name`_`ObjectNumber`
 * `Metadata_sample_name`

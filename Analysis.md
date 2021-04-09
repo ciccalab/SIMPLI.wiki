@@ -297,55 +297,83 @@ This process allows to perform unsupervised clustering on cells from one or more
 **Inputs and parameters:**
 + `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis. If the value of the `comparison` column for the sample is `"NA"`all cells from the sample are excluded from the clustering. 
 + `annotated_cell_data_file` = A .csv file with the following columns:
-    + `Metadata_sample_name` = Sample name matching a value in the `sample_metadata_file` file  
+    + `Metadata_sample_name` = Sample name matching a value in the `sample_metadata_file` file.  
     + `cell_type` = name of the cell type being identified.
-    +  Columns with the expression values of the markers used for clustering, the names should match the `clustering_markers` column in the `annotated_cell_data_file` file.
+    + `ObjectNumber` = number identifiying a cell. Needs to be unique within each sample. 
+    +  Columns with the expression values of the markers used for clustering, the names should match the values in the `clustering_markers` column in the `cell_clustering_metadata` file.
 + `cell_clustering_metadata` metadata file with the parameters for the cell phenotyping by unsupervised clustering. It contains the following columns:
     + `cell_type` = name of the cell type to use for phenotyping. Set to `"NA"` to use all cells in the sample. 
-    + `clustering_markers` = `@` separated list of markers to use for clustering. The markers must match a column name from the `annotated_cell_data_file`
+    + `clustering_markers` = `@` separated list of markers to use for clustering. The markers must match a column name from the `annotated_cell_data_file`.
     + `clustering_resolutions` = `@` separated list of resolutions used to extract the clusters from the graph, use a value above (below) 1.0 if you want to obtain a larger (smaller) number of clusters. 
 
 See the original [Seurat function](https://github.com/satijalab/seurat/blob/v2.3.0/R/cluster_determination.R) for details.
 
+**Outputs:**  
+The output files divided by cell type are saved in separate subfolders named after the cell type at: `$output_folder/Cell_Clusters/CELLTYPE`. For each clustered cell type this step outputs:
++ Cell cluster table: `CELLTYPE-clusters.csv` with the following columns:
+    + `CellName`: Cell identity string in the form: `Metadata_sample_name`_`ObjectNumber`
+    + `Metadata_sample_name`: sample name as in the `sample_metadata_file` file.  
+    + Clustering resolution columns: res-RESOLUTION-ids for each [clustered cell type](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file). Clusters are numbered from 0, the same numbering is used in the plots.  
+    + `ObjectNumber`: Unique identity number from 1 to 2<sup>16</sup>-1, matches the corresponding pixels in the cell masks.
+    + Marker intensity measurements.
+    + `cell_type`: Name used to identify the cell type during the analysis.
++ Cell cluster RData: `CELLTYPE-clusters.RData` The Seurat 2.3.0 object. See the original [Seurat page]https://github.com/satijalab/seurat/blob/v2.3.0/R/seurat.R) for details. This can be converted to a Seurat object compatible with the latest Seurat version with the [UpdateAssay](https://github.com/satijalab/seurat/blob/master/R/objects.R) function.
+
+A collected clustered cells table is saved at: `$output_folder/clustered_cells.csv`. This file is a .csv table with a row for each cell in the cell types that underwent clustering and the following annotations:
++ `comparison`: Name of the cell cluster table divided by cell type containing the cell. 
++ `CellName`: Cell identity string in the form: `Metadata_sample_name`_`ObjectNumber`
++ `Metadata_sample_name`: sample name as in the `sample_metadata_file` file.  
++ Clustering resolution columns: res-RESOLUTION-ids for each [clustered cell type](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file). Clusters are numbered from 0, the same numbering is used in the plots.  
++ `ObjectNumber`: Unique identity number from 1 to 2<sup>16</sup>-1, matches the corresponding pixels in the cell masks.
++ Marker intensity measurements.
++ `cell_type`: Name used to identify the cell type during the analysis.
+  
+This process can be skipped by setting the `skip_cell_clustering` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true` 
+
+## C.4A.2) Unsupervised clustering visualization <a name="#unsupervised_clustering_visualisation"></a>
+This process allows to plot the results of the [unsupervised clustering](##unsupervised_clustering) process.
+The input annotated cell data for this process can be derived from:  
++ Annotated cell data generated in the [unsupervised clustering](##unsupervised_clustering) process.
++ Annotated cell data specified by the user with the `clustered_cell_data_file` file if the [unsupervised clustering](##unsupervised_clustering) process is skipped.  
+
+**Inputs and parameters:**
++ `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis. If the value of the `comparison` column for the sample is `"NA"`all cells from the sample are excluded from the clustering. 
++ `clustered_cell_data_file` = A .csv file with the following columns:
+    + `Metadata_sample_name` = Sample name matching a value in the `sample_metadata_file` file.  
+    + `cell_type` = name of the cell type being identified.
+    + `ObjectNumber` = number identifiying a cell. Needs to be unique within each sample. 
+    +  Columns with the expression values of the markers used for clustering, the names should match the values in the `clustering_markers` column in the `cell_clustering_metadata` file.
+    + Columns with the cluster annotation for each cell. The column names should match this format: `res_RESOLUTION_ids` where `RESOLUTION` matches one of the values of the resolution column in: 
++ `cell_clustering_metadata` metadata file with the parameters for the cell phenotyping by unsupervised clustering. It contains the following columns:
+    + `cell_type` = name of the cell type to use for phenotyping. Set to `"NA"` to use all cells in the sample. 
+    + `clustering_markers` = `@` separated list of markers to use for clustering. The markers must match a column name from the `annotated_cell_data_file`.
+    + `clustering_resolutions` = `@` separated list of resolutions used to extract the clusters from the graph, use a value above (below) 1.0 if you want to obtain a larger (smaller) number of clusters. 
 
 
-
-
-
-The Cell clustering level table is a .csv table with a row for each cell in the cell types that underwent clustering and the following annotations:
-* `CellName`: Cell identity string in the form: `Metadata_sample_name`_`ObjectNumber`
-* `Metadata_sample_name`
-* Clustering resolution columns: res-RESOLUTION-ids for each [clustered cell type](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file). Clusters are numbered from 0, the same numbering is used in the plots.  
-* `ImageNumber`: CellProfiler4 specific image identifier.
-* `ObjectNumber`: Unique identity number from 1 to 2<sup>16</sup>-1, matches the corresponding pixels in the cell masks.
-* CellProfiler4 area shape measurements (optional): Can be included if the user plans to use them for downstream analysis
-* CellProfiler4 marker intensity measurements:  Name used to identify the cell type during the analysis.
-* `cell_type`: Name used to identify the cell type during the analysis.
-
-The exact set of fields and their order depends on the CellProfiler4 [pipeline](https://github.com/ciccalab/SIMPLI/wiki/Custom-CellProfiler4-pipelines-for-SIMPLI) `params.cp4_segmentation_cppipe`<br>
-The annotated cell table is saved at: `$output_folder/Cell_Clusters/clustered_cells.csv`
-The same data in .csv and .RData format ([Seruat object](https://github.com/satijalab/seurat/wiki/Seurat)) is saved separately by cell type in: `$output_folder/Cell_Clusters/CELL_TYPE`
-
-## C.4A.2) Unsupervised clustering visualisation <a name="#unsupervised_clustering_visualisation"></a>
-
-The cell cluster level plots are saved in `$output_folder/Plots/Cell_Cluster_Plots/` and they are divided in:
-* **UMAPs:** `$example_output/Plots/Cell_Cluster_Plots/CELL_TYPE/UMAPs/`<br>
+**Outputs:**  
+The plots illustrating the results of the unsupervised clustering are saved in `$output_folder/Plots/Cell_Cluster_Plots/` and they are divided in:
++ **UMAPs:** `$example_output/Plots/Cell_Cluster_Plots/CELL_TYPE/UMAPs/`  
     For each clustering resolution a .pdf file with UMAP plots colored by: 
-    * Sample
-    * Cluster: clusters at this level of resolution.
-    * Marker: [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).
+    + Sample
+    + Cluster: clusters at this level of resolution.
+    + Marker: [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).
 
-* **Boxplots (Optional):** `$output_folder/Plots/Cell_Type_Plots/Boxplots/`<br>
-    For each [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) with 2 categories:<br> 
-      For each level of resolution a .pdf file is produced, the file contains:<br>
-          - Heatmap: showing for each cluster the expression of the [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).<br>
-          - Boxplots: one for each cluster, with the percentage of cells belonging to that cluster on the total cells in the clustered cell type. The FDR is calculated using the Benjamini-Hochberg procedure for all clusters.
++ **Boxplots (Optional):** `$output_folder/Plots/Cell_Type_Plots/Boxplots/`  
+    If the [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of the `sample_metadata_file` has exactly 2 (non `"NA"`) categories: 
+      For each level of resolution a .pdf file is produced, the file contains:  
+          + Heatmap: showing for each cluster the expression of the [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).<br>
+          + Boxplots: one for each cluster, with the percentage of cells belonging to that cluster on the total cells in the clustered cell type. The FDR is calculated using the Benjamini-Hochberg procedure for all clusters.
 
-* **Heatmaps (Optional):**
-   If there is no [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) with 2 categories:<br> 
-   For each level of resolution a .pdf file is produced containing an heatmap showing for each cluster the expression of the [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).
++ **Heatmaps (Optional)**
+   If the [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) does not have exactly 2 (non `"NA"`) categories. For each level of resolution a .pdf file is produced containing an heatmap showing for each cluster the expression of the [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).
+
+This process can be skipped by setting the `skip_cluster_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true` 
 
 ## C.4B.1) Expression thresholding <a name="#expression_thresholding"></a>
+This process allows to phenotype cells from one or more set by expression thresholding. The input cell data for this process can be derived from:  
++ cell data annotated in the [cell masking](##cell_masking) process.
++ cell data specified by the user with the `annotated_cell_data_file` file if the [cell masking](##cell_masking) process is skipped.
+
 
 ## C.4B.2) Expression thresholding visualisation <a name="#expression_thresholding_visualisation"></a>
 

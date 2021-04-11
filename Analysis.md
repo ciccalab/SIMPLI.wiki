@@ -263,10 +263,6 @@ The input cell data for this process can be derived from:
     + `threshold_value` = 1 - fraction of area overlap between the cell and the mask. Cells whose area is overlapping the mask by a fraction higher than threshold marker are considered as positive.
     + `color` = Color used to represent this cell type. Accepted values are color names or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA"). Cells of `cell_type` = `"UNASSIGNED"` are automatically assigned the color `"#888888".               ` 
 
-The annotated cell table is a .csv table with the same columns as the table plus the following annotations:
-+ `cell_type`: Name used to identify the cell type during the analysis.
-+ `CellName`: Unique Cell identity string in the form: `Metadata_sample_name_ObjectNumber`  
-The cell type level table is saved at: `$output_folder/annotated_cells.csv`      
 
 **Outputs:**  
 The cell type level plots are saved in `$output_folder/Plots/Cell_Type_Plots/` and they are divided in:
@@ -316,7 +312,7 @@ The output files divided by cell type are saved in separate subfolders named aft
     + Clustering resolution columns: res-RESOLUTION-ids for each [clustered cell type](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file). Clusters are numbered from 0, the same numbering is used in the plots.  
     + `ObjectNumber`: Unique identity number from 1 to 2<sup>16</sup>-1, matches the corresponding pixels in the cell masks.
     + Marker intensity measurements.
-    + `cell_type`: Name used to identify the cell type during the analysis.
+    + `cell_type`: Name used to identify the clustered cell type during the analysis.
 + Cell cluster RData: `CELLTYPE-clusters.RData` The Seurat 2.3.0 object. See the original [Seurat page]https://github.com/satijalab/seurat/blob/v2.3.0/R/seurat.R) for details. This can be converted to a Seurat object compatible with the latest Seurat version with the [UpdateAssay](https://github.com/satijalab/seurat/blob/master/R/objects.R) function.
 
 A collected clustered cells table is saved at: `$output_folder/clustered_cells.csv`. This file is a .csv table with a row for each cell in the cell types that underwent clustering and the following annotations:
@@ -347,8 +343,11 @@ The input annotated cell data for this process can be derived from:
 + `cell_clustering_metadata` metadata file with the parameters for the cell phenotyping by unsupervised clustering. It contains the following columns:
     + `cell_type` = name of the cell type to use for phenotyping. Set to `"NA"` to use all cells in the sample. 
     + `clustering_markers` = `@` separated list of markers to use for clustering. The markers must match a column name from the `annotated_cell_data_file`.
-    + `clustering_resolutions` = `@` separated list of resolutions used to extract the clusters from the graph, use a value above (below) 1.0 if you want to obtain a larger (smaller) number of clusters. 
-
+    + `clustering_resolutions` = `@` separated list of resolutions used to extract the clusters from the graph, use a value above (below) 1.0 if you want to obtain a larger (smaller) number of clusters.                                                                                 
++ `high_color` = Color for the max expression value in the heatmap or UMAP defaults to `"'#FF0000'"`                                                                                         
++ `mid_color` = Color for the midpoint of the expression value in the heatmap or UMAP defaults to `"'#FFFFFF'"`                                                                                          
++ `low_color` = Color for the minimum expression value in the heatmap or UMAP defaults to `"'#0000FF'"`
+Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
 
 **Outputs:**  
 The plots illustrating the results of the unsupervised clustering are saved in `$output_folder/Plots/Cell_Cluster_Plots/` and they are divided in:
@@ -374,6 +373,14 @@ This process allows to phenotype cells from one or more set by expression thresh
 + cell data annotated in the [cell masking](##cell_masking) process.
 + cell data specified by the user with the `annotated_cell_data_file` file if the [cell masking](##cell_masking) process is skipped.
 
+**Inputs and parameters:**
++ `cell_thresholding_metadata` Metadata file defining thresholds and phenotypes:
+    + `cell_type` =  name of the cell type to use for phenotyping. Set to `"NA"` to use all cells in the sample. 
+    + `phenotype_name` = name of the phenotype to use for cells passing the expression thresholding. 
+    + `threshold_expression` = Definition of the threshold or thresholds to apply. It should be written as `marker_expression_column` `comparison operator` (accepted operators are `>`, `<`, `>=`, `<=`, `==`, `!=`) `value`. Marker intesities can be combined with arithmetic operators (`+`, `-`, `*`, `/`, ...). Expressions for different thresholds can be combined with logical operators (`&`, `|`, `!`).
+
+
+**Outputs:**  
 
 ## C.4B.2) Expression thresholding visualisation <a name="#expression_thresholding_visualisation"></a>
 

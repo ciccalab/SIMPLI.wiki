@@ -401,7 +401,12 @@ The input annotated cell data for this process can be derived from:
 + Annotated cell data generated in the [expression thresholding](##expression_thresholding) process.
 + Annotated cell data specified by the user with the `thresholded_cell_data_file` file if the [expression thresholding](##expression_thresholding) process is skipped.
   
+The input cell masks for this process can be derived from:  
++ cell masks generated in the [cell segmentation](##cell_segmentation) process.
++ cell masks specified by the user with the `single_cell_masks_metadata` file if the [cell segmentation](##cell_segmentation) process is skipped.  
+
 **Inputs and parameters:**
++ `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis. If the value of the `comparison` column for the sample is `"NA"`, then the sample is excluded from the plotting.
 + `cell_thresholding_metadata` Metadata file defining thresholds and phenotypes:
     + `cell_type` =  name of the cell type to use for phenotyping. Set to `"NA"` to use all cells in the sample. 
     + `phenotype_name` = name of the phenotype to use for cells passing the expression thresholding.
@@ -415,9 +420,14 @@ If a cell passes more than one `threshold_expression` for the same `cell_type` t
     + `ObjectNumber` = number identifiying a cell. Needs to be unique within each sample.
     + `CellType_Thresholded`columns: one for each value of the `cell_type` column in the `cell_thresholding_metadata` file. 
     +  `marker_expression_column` columns: columns with the expression values of the markers used for clustering, the names should match the values in the `threshold_expression` column in the `cell_thresholding_metadata` file.
++ `single_cell_masks_metadata` with the following columns:
+    + `sample_name` = Sample name matching a value in the `sample_metadata_file` file                                                                                                            
+    + `label` = `"Cell_Mask"`                                                                                                                  
+    + `file_name` = path to a cell mask in uint16 tiff format  
 + `high_color` = Color for the max expression value in the heatmap or UMAP defaults to `"'#FF0000'"`                                                                                         
 + `mid_color` = Color for the midpoint of the expression value in the heatmap or UMAP defaults to `"'#FFFFFF'"`                                                                                          
 + `low_color` = Color for the minimum expression value in the heatmap or UMAP defaults to `"'#0000FF'"`
+  
 Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
 
 This process can be skipped by setting the `skip_thresholding_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`. 
@@ -462,7 +472,7 @@ The analyses can be performed on cell types and phenotypes from any combination 
 + File/s with the cell data:  
 One for each of the values of the `cell_file` column of the `homotypic_interactions_metadata` file. It must have these columns:
    + `Metadata_sample_name`: Sample name matching a value in the `sample_metadata_file` file. 
-   + `CellName`: unique identifier for each cell.
+   + `CellName`: Unique identifier for each cell.
    + `Location_Center_X`: X coordinate of the cell centroid in the image.
    + `Location_Center_Y`: Y coordinate of the cell centroid in the image.     
 
@@ -473,9 +483,15 @@ The output of this process is stored at: `$output_folder/Homotypic_interactions`
 + Files for individual `cell_types` are stored at: `$output_folder/Homotypic_interactions/cell_type/cell_type-homotypic_clusters.csv`
 + A total file collecting the annotations for all `cell_types` are stored at: `$output_folder/Homotypic_interactions/homotypic_interactions.csv`
  
-These files contain all the columnns present in the input file plus:  
-+ `cluster`: column indicating cluster membership with noise observations (singletons) coded as 0
-+ `isseed`: column indicating whether a point is a seed (not border, not noise)
+These files contains the following columns:
+`CellName` = Unique identifier for each cell.
+`Metadata_sample_name` = Sample name matching a value in the `sample_metadata_file` file.
+`Location_Center_X` = X coordinate used for the DBSCAN clustering.
+`Location_Center_Y` = Y coordinate used for the DBSCAN clustering.
+`spatial_analysis_cell_type` = Contains the cell types or phenotypes that were annotated in the cell_type_column` in the `cell_file`.
+`cluster` = column indicating cluster membership with noise observations (singletons) coded as 0.
+`isseed` = column indicating whether a point is a seed (not border, not noise).
+
 See the [fpc::dbscan documentation](https://cran.r-project.org/web/packages/fpc/fpc.pdf) for details.
 
 This process can be skipped by setting the `skip_homotypic_interactions` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`. 
@@ -485,6 +501,11 @@ This process allows to plot the results of the [homotypic spatial analysis](##ho
 The input annotated cell data for this process can be derived from:  
 + Cells data with DBSCAN cluster annotations from the [homotypic spatial analysis](##homotypic_spatial_analysis) process.
 + Cells data with DBSCAN cluster annotations specified by the user with the `homotypic_interactions_file` file if the [homotypic spatial analysis](##homotypic_spatial_analysis) process is skipped.
+
+The input cell masks for this process can be derived from:  
++ cell masks generated in the [cell segmentation](##cell_segmentation) process.
++ cell masks specified by the user with the `single_cell_masks_metadata` file if the [cell segmentation](##cell_segmentation) process is skipped.  
+
 
 **Inputs and parameters:**
 + `homotypic_interactions_metadata` Metadata file with these columns: 
@@ -497,6 +518,10 @@ The input annotated cell data for this process can be derived from:
     + `reachability_distance`: `eps` argument of the `dbscan` function of the [fpc R package](https://cran.r-project.org/web/packages/fpc/index.html). Reachability distance, see [Ester et al. (1996)](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page).
     + `min_cells`: MinPts argument of the `dbscan` function of the [fpc R package](https://cran.r-project.org/web/packages/fpc/index.html). MinPtsReachability minimum no. of points, see [Ester et al. (1996)](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page).
     + `color`: color to use to represent the cell type / phenotype in the plots.
++ `single_cell_masks_metadata` with the following columns:
+    + `sample_name` = Sample name matching a value in the `sample_metadata_file` file                                                                                                            
+    + `label` = `"Cell_Mask"`                                                                                                                  
+    + `file_name` = path to a cell mask in uint16 tiff format  
 
 **Outputs:**  
 The output of this process is stored at: `$output_folder/Plots/Homotypic_interactions_Plots`:
@@ -529,20 +554,57 @@ The analyses can be performed on cell types and phenotypes from any combination 
         + `clustering`: cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
     + `cell_type_column2`: Name of the column in the `cell_file` containing the annotation of the second cell tyte or phenotype.
     + `cell_type2`:  Name of the cell type or phenotype to cluster, must match one of the values of the second `cell_type_column` in the `cell_file`.
+ + `cell_file`s:  
+    One for each of the values of the `cell_file` column of the `heterotypic_interactions_metadata` file. It must have these columns: 
+   + `cell_type_column`: Name of the column in the `cell_file` containing the annotation of the cell tyte or phenotype to cluster.
+   + `Metadata_sample_name`: Sample name matching a value in the `sample_metadata_file` file. 
+   + `CellName`: unique identifier for each cell.
+   + `Location_Center_X`: X coordinate of the cell centroid in the image.
+   + `Location_Center_Y`: Y coordinate of the cell centroid in the image.     
 
+**Outputs:**  
+The output of this process is saved at: `$output_folder/Heterotypic_interactions/`             
++ Files for individual combinations cell type or phenotype are stored at: `$output_folder/Heterotypic_interactions/cell_type1-cell_type2/cell_type1-cell_type2-distances.csv`
++ A total file collecting the annotations for all `cell_types` are stored at: `$output_folder/Heterotypic_interactions/heterotypic_interactions.csv`
 
- + `cell_file`s: 
-    + `cell_type_column`: Name of the column in the `cell_file` containing the annotation of the cell tyte or phenotype to cluster.
-    + `cell_type_to_cluster`: Name of the cell type or phenotype to cluster, must match one of the values of the `cell_type_column` in the `cell_file`.
-
-**Outputs:**             
+These files contain the following columns:
++ `Metadata_sample_name`: Sample name matching a value in the `sample_metadata_file` file. 
++ `CellName1`: Unique identifier for each cell.
++ `Location_Center_X1`: X coordinate of the cell centroid in the image.
++ `Location_Center_Y1`: Y coordinate of the cell centroid in the image.
++ `spatial_analysis_cell_type1`: Cell type or phenotype of `CellName1`. 
++ `CellName2`: Unique identifier for each cell.
++ `Location_Center_X2`: X coordinate of the cell centroid in the image.
++ `Location_Center_Y2`: Y coordinate of the cell centroid in the image.
++ `spatial_analysis_cell_type2`: Cell type or phenotype of `CellName2`.
++ `distance` = Euclidean distance distance between: `CellName1`(`Location_Center_X1`, `Location_Center_Y1`) `CellName2`(`Location_Center_X2`, `Location_Center_Y2`). The distance is measured in pixel.  
 
 This process can be skipped by setting the `skip_heterotypic_interactions` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 ## C.5B.2) Heterotypic spatial analysis visualisation <a name="#heterotypic_spatial_analysis_visualisation"></a>
-This process allows to plot the results of the cell phenotyping by the [expression thresholding](##expression_thresholding) process.
+This process allows to plot the results of the heterotypic distance analysis by the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process.
 The input annotated cell data for this process can be derived from:  
-+ Annotated cell data generated in the [expression thresholding](##expression_thresholding) process.
-+ Annotated cell data specified by the user with the `thresholded_cell_data_file` file if the [expression thresholding](##expression_thresholding) process is skipped.
++ Distance data generated in the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process.
++ Distance data supplied with the `heterotypic_interactions_file` parameter if the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process is skipped.
+    
+**Inputs and parameters:**
++ `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis. If the value of the `comparison` column for the sample is `"NA"`, then no plotting is performed for this sample. 
++ `heterotypic_interactions_file` file following columns:
+    + `Metadata_sample_name`: Sample name matching a value in the `sample_metadata_file` file. 
+    + `CellName1`: Unique identifier for each cell.
+    + `Location_Center_X1`: X coordinate of the cell centroid in the image.
+    + `Location_Center_Y1`: Y coordinate of the cell centroid in the image.
+    + `spatial_analysis_cell_type1`: Cell type or phenotype of `CellName1`. 
+    + `CellName2`: Unique identifier for each cell.
+    + `Location_Center_X2`: X coordinate of the cell centroid in the image.
+    + `Location_Center_Y2`: Y coordinate of the cell centroid in the image.
+    + `spatial_analysis_cell_type2`: Cell type or phenotype of `CellName2`.
+    + `distance` = Euclidean distance distance between: `CellName1`(`Location_Center_X1`, `Location_Center_Y1`) `CellName2`(`Location_Center_X2`, `Location_Center_Y2`). The distance is measured in pixel.
 
+**Outputs:**  
+The outputs of this process are stored at: `$output_older/Plots/Heterotypic_Interaction_Plots/`.  
+For each `spatial_analysis_cell_type1`-`spatial_analysis_cell_type2` pair there is a folder `$test_output/Plots/Heterotypic_Interaction_Plots/spatial_analysis_cell_type1-spatial_analysis_cell_type2/` with the following plots:  
++ `spatial_analysis_cell_type1-spatial_analysis_cell_type2-all-heterotypic.pdf`: density plot with all the cells.  
++ `spatial_analysis_cell_type1-spatial_analysis_cell_type2-by_category-heterotypic.pdf` (optional): density plot with the cells divided by sample category. If the [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of the `sample_metadata_file` has at least 2 (non `"NA"`) categories. 
+  
 This process can be skipped by setting the `skip_heterotypic_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.

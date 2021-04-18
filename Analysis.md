@@ -399,7 +399,8 @@ This process can be skipped by setting the `skip_cell_thresholding` [parameter](
 This process allows to plot the results of the cell phenotyping by the [expression thresholding](##expression_thresholding) process.
 The input annotated cell data for this process can be derived from:  
 + Annotated cell data generated in the [expression thresholding](##expression_thresholding) process.
-+ Annotated cell data specified by the user with the `thresholded_cell_data_file` file if the [expression thresholding](##expression_thresholding) process is skipped.  
++ Annotated cell data specified by the user with the `thresholded_cell_data_file` file if the [expression thresholding](##expression_thresholding) process is skipped.
+  
 **Inputs and parameters:**
 + `cell_thresholding_metadata` Metadata file defining thresholds and phenotypes:
     + `cell_type` =  name of the cell type to use for phenotyping. Set to `"NA"` to use all cells in the sample. 
@@ -419,6 +420,8 @@ If a cell passes more than one `threshold_expression` for the same `cell_type` t
 + `low_color` = Color for the minimum expression value in the heatmap or UMAP defaults to `"'#0000FF'"`
 Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
 
+This process can be skipped by setting the `skip_thresholding_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`. 
+
 **Outputs:**  
 The output plots are saved at: `$output_folder/Plots/Cell_Threshold_Plots/` :
 + **Barplots:** `$output_folder/Plots/Cell_Type_Plots/Barplots`
@@ -436,7 +439,48 @@ The output plots are saved at: `$output_folder/Plots/Cell_Threshold_Plots/` :
 + **Heatmaps**: `$output_folder/Plots/Cell_Threshold_Plots/Heatmaps`   
    For each `cell_type` a .pdf file is produced containing an heatmap showing for each `phenotype_name` the expression of the markers specified in the `plotting_markers` column of the `cell_thresholding_metadata` file.
 
+This process can be skipped by setting the `skip_thresholding_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`. 
+
 ## C.5A.1) Homotypic spatial analysis <a name="#homotypic_spatial_analysis"></a>
+This process allows to identify high-density aggregations of cells of a given cell type or phenotype using the [DBSCAN: Density-Based Spatial Clustering and Application with Noise](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page) algorithm as implemented in the [fpc R Package](https://cran.r-project.org/web/packages/fpc/).
+The input annotated cell data for this process can be derived from:  
++ Annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.                                                                                  
++ Cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.                                                                                  
++ Cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+The analyses can be performed on cell types and phenotypes from any combination of these three sources.
+
+**Inputs and parameters:**
++ `homotypic_interactions_metadata` Metadata file with these columns: 
+    + `cell_file`: File to read the cell annotations from; it must be one of:
+        + `identification`: annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.      
+        + `thresholding`: cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.
+        + `clustering`: cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+    + `cell_type_column`: Name of the column in the `cell_file` containing the annotation of the cell tyte or phenotype to cluster.
+    + `cell_type_to_cluster`: Name of the cell type or phenotype to cluster, must match one of the values of the `cell_type_column` in the `cell_file`.
+    + `reachability_distance`: `eps` argument of the `dbscan` function of the [fpc R package](https://cran.r-project.org/web/packages/fpc/index.html). Reachability distance, see [Ester et al. (1996)](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page).
+    + `min_cells`: MinPts argument of the `dbscan` function of the [fpc R package](https://cran.r-project.org/web/packages/fpc/index.html). MinPtsReachability minimum no. of points, see [Ester et al. (1996)](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page).
+    + `color`:
++ File/s with the cell data:  
+One for each of the values of the `cell_file` column of the `homotypic_interactions_metadata` file. It must have these columns:
+   + `Metadata_sample_name`:
+   + `CellName`: 
+   + `Location_Center_X`: X coordinate of the cell centroid in the image.
+   + `Location_Center_Y`: Y coordinate of the cell centroid in the image.     
+
+`Location Center X` and `Location Center Y` can be otained in several ways for instance from the [IdentifyPrimaryObjects module](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/objectprocessing.html#identifyprimaryobjects) in [CellProfiler4](https://cellprofiler.org/) as SIMPLI does, or a they could also be derived with the [computeFeatures function](https://rdrr.io/bioc/EBImage/man/computeFeatures.html) from the [EBImage R Package](https://bioconductor.org/packages/release/bioc/html/EBImage.html). 
+
+**Outputs:**  
+The output of this process is stored at: `$output_folder/Homotypic_interactions`
++ Files for individual `cell_types` are stored at: `$output_folder/Homotypic_interactions/cell_type/cell_type-homotypic_clusters.csv`
++ A total file collecting the annotations for all `cell_types` are stored at: `$output_folder/Homotypic_interactions/homotypic_interactions.csv`
+ 
+These files contain all the columnns present in the input file plus:  
++ `cluster`: column indicating cluster membership with noise observations (singletons) coded as 0
++ `isseed`: column indicating whether a point is a seed (not border, not noise)
+
+
+This process can be skipped by setting the `skip_homotypic_interactions` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`. 
+
 
 ## C.5A.2) Homotypic spatial analysis visualisation <a name="#homotypic_spatial_analysis_visualisation"></a>
 

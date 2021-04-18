@@ -458,12 +458,11 @@ The analyses can be performed on cell types and phenotypes from any combination 
     + `cell_type_column`: Name of the column in the `cell_file` containing the annotation of the cell tyte or phenotype to cluster.
     + `cell_type_to_cluster`: Name of the cell type or phenotype to cluster, must match one of the values of the `cell_type_column` in the `cell_file`.
     + `reachability_distance`: `eps` argument of the `dbscan` function of the [fpc R package](https://cran.r-project.org/web/packages/fpc/index.html). Reachability distance, see [Ester et al. (1996)](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page).
-    + `min_cells`: MinPts argument of the `dbscan` function of the [fpc R package](https://cran.r-project.org/web/packages/fpc/index.html). MinPtsReachability minimum no. of points, see [Ester et al. (1996)](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page).
-    + `color`:
+    + `min_cells`: MinPts argument of the `dbscan` function of the [fpc R package](https://cran.r-project.org/web/packages/fpc/index.html). MinPtsReachability minimum no. of points, see [Ester et al. (1996)](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page).  
 + File/s with the cell data:  
 One for each of the values of the `cell_file` column of the `homotypic_interactions_metadata` file. It must have these columns:
-   + `Metadata_sample_name`:
-   + `CellName`: 
+   + `Metadata_sample_name`: Sample name matching a value in the `sample_metadata_file` file. 
+   + `CellName`: unique identifier for each cell.
    + `Location_Center_X`: X coordinate of the cell centroid in the image.
    + `Location_Center_Y`: Y coordinate of the cell centroid in the image.     
 
@@ -477,14 +476,73 @@ The output of this process is stored at: `$output_folder/Homotypic_interactions`
 These files contain all the columnns present in the input file plus:  
 + `cluster`: column indicating cluster membership with noise observations (singletons) coded as 0
 + `isseed`: column indicating whether a point is a seed (not border, not noise)
-
+See the [fpc::dbscan documentation](https://cran.r-project.org/web/packages/fpc/fpc.pdf) for details.
 
 This process can be skipped by setting the `skip_homotypic_interactions` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`. 
 
-
 ## C.5A.2) Homotypic spatial analysis visualisation <a name="#homotypic_spatial_analysis_visualisation"></a>
+This process allows to plot the results of the [homotypic spatial analysis](##homotypic_spatial_analysis) process.
+The input annotated cell data for this process can be derived from:  
++ Cells data with DBSCAN cluster annotations from the [homotypic spatial analysis](##homotypic_spatial_analysis) process.
++ Cells data with DBSCAN cluster annotations specified by the user with the `homotypic_interactions_file` file if the [homotypic spatial analysis](##homotypic_spatial_analysis) process is skipped.
+
+**Inputs and parameters:**
++ `homotypic_interactions_metadata` Metadata file with these columns: 
+    + `cell_file`: File to read the cell annotations from; it must be one of:
+        + `identification`: annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.      
+        + `thresholding`: cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.
+        + `clustering`: cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+    + `cell_type_column`: Name of the column in the `cell_file` containing the annotation of the cell tyte or phenotype to cluster.
+    + `cell_type_to_cluster`: Name of the cell type or phenotype to cluster, must match one of the values of the `cell_type_column` in the `cell_file`.
+    + `reachability_distance`: `eps` argument of the `dbscan` function of the [fpc R package](https://cran.r-project.org/web/packages/fpc/index.html). Reachability distance, see [Ester et al. (1996)](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page).
+    + `min_cells`: MinPts argument of the `dbscan` function of the [fpc R package](https://cran.r-project.org/web/packages/fpc/index.html). MinPtsReachability minimum no. of points, see [Ester et al. (1996)](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page).
+    + `color`: color to use to represent the cell type / phenotype in the plots.
+
+**Outputs:**  
+The output of this process is stored at: `$output_folder/Plots/Homotypic_interactions_Plots`:
+Position maps: Map of the image showing dots representing the position of the centroid of each cell in the image. Cells are colored in:
++ `black`: cells not belonging to a DBSCAN cluster.
++ `color` from the `thresholded_cell_data_file`: cells belonging to a DBSCAN cluster.
+One file for each cell type / phenotype for each sample named: `$output_folder/Plots/Homotypic_Interaction_Plots/cell_type/cell_type-CRC_1-homotypic.pdf`.
+  
+This process can be skipped by setting the `skip_homotypic_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`. 
 
 ## C.5B.1) Heterotypic spatial analysis <a name="#heterotypic_spatial_analysis"></a>
+This process allows to measure the distribution of the minimum distances between cells of two user defined cell types or phenotypes. This process measueres the distances between all cells of the 1st cell type or phenotype and all cells of the 2nd cell or phenotype, and for each cell of the first cell type or phenotype it returns the minimum distance to a cell of the 2nd cell type or phenotype.
+The input annotated cell data for this process can be derived from:  
++ Annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.                                                                                  
++ Cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.                                                                                  
++ Cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+The analyses can be performed on cell types and phenotypes from any combination of these three sources.
+
+**Inputs and parameters:**  
++ `heterotypic_interactions_metadata` metadata file with the following columns:
+    + `cell_file1`: File to read the cell annotations for the first cell type or phenotype from; it must be one of:
+        + `identification`: annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.      
+        + `thresholding`: cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.
+        + `clustering`: cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+    + `cell_type_column1`: Name of the column in the `cell_file` containing the annotation of the first cell tyte or phenotype.
+    + `cell_type1`:  Name of the cell type or phenotype to cluster, must match one of the values of the first `cell_type_column` in the `cell_file`.
+    + `cell_file2`: File to read the cell annotations for the second cell type or phenotype from; it must be one of:
+        + `identification`: annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.      
+        + `thresholding`: cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.
+        + `clustering`: cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+    + `cell_type_column2`: Name of the column in the `cell_file` containing the annotation of the second cell tyte or phenotype.
+    + `cell_type2`:  Name of the cell type or phenotype to cluster, must match one of the values of the second `cell_type_column` in the `cell_file`.
+
+
+ + `cell_file`s: 
+    + `cell_type_column`: Name of the column in the `cell_file` containing the annotation of the cell tyte or phenotype to cluster.
+    + `cell_type_to_cluster`: Name of the cell type or phenotype to cluster, must match one of the values of the `cell_type_column` in the `cell_file`.
+
+**Outputs:**             
+
+This process can be skipped by setting the `skip_heterotypic_interactions` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 ## C.5B.2) Heterotypic spatial analysis visualisation <a name="#heterotypic_spatial_analysis_visualisation"></a>
+This process allows to plot the results of the cell phenotyping by the [expression thresholding](##expression_thresholding) process.
+The input annotated cell data for this process can be derived from:  
++ Annotated cell data generated in the [expression thresholding](##expression_thresholding) process.
++ Annotated cell data specified by the user with the `thresholded_cell_data_file` file if the [expression thresholding](##expression_thresholding) process is skipped.
 
+This process can be skipped by setting the `skip_heterotypic_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.

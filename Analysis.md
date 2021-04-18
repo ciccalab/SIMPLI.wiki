@@ -230,7 +230,7 @@ The input cell data for this process can be derived from:
 If a cell is positive for more than one cell type, than it is assigned to the cell type defined first (by row order) in the `cell_masking_metadata` file. Cells negative for all cell_types are marked as `UNASSIGNED`.        
 
 **Outputs:**  
-The annotated cell table is a .csv table with the same columns as the table plus the following annotations:
+The annotated cell table is a .csv table with the same columns as the input table plus the following annotations:
 + `cell_type`: Name used to identify the cell type during the analysis.
 + `CellName`: Unique Cell identity string in the form: `Metadata_sample_name_ObjectNumber`  
 The cell type level table is saved at: `$output_folder/annotated_cells.csv`
@@ -262,7 +262,6 @@ The input cell data for this process can be derived from:
     + `threshold_marker` = marker to use as mask. It should match a value in the label column of the `preprocessed_metadata_file`. It can be a combination of markers specified with logical operators (AND = `&`, OR = `|`, NOT = `!`, `()` = round brackets).                                                                                                    
     + `threshold_value` = 1 - fraction of area overlap between the cell and the mask. Cells whose area is overlapping the mask by a fraction higher than threshold marker are considered as positive.
     + `color` = Color used to represent this cell type. Accepted values are color names or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA"). Cells of `cell_type` = `"UNASSIGNED"` are automatically assigned the color `"#888888".               ` 
-
 
 **Outputs:**  
 The cell type level plots are saved in `$output_folder/Plots/Cell_Type_Plots/` and they are divided in:
@@ -378,11 +377,64 @@ This process allows to phenotype cells from one or more set by expression thresh
     + `cell_type` =  name of the cell type to use for phenotyping. Set to `"NA"` to use all cells in the sample. 
     + `phenotype_name` = name of the phenotype to use for cells passing the expression thresholding. 
     + `threshold_expression` = Definition of the threshold or thresholds to apply. It should be written as `marker_expression_column` `comparison operator` (accepted operators are `>`, `<`, `>=`, `<=`, `==`, `!=`) `value`. Marker intesities can be combined with arithmetic operators (`+`, `-`, `*`, `/`, ...). Expressions for different thresholds can be combined with logical operators (`&`, `|`, `!`).
-
+If a cell passes more than one `threshold_expression` for the same `cell_type` then it is with the value of `phenotype_name` corresponding to the last passed `threshold_expression` in the `cell_thresholding_metadata` file.
++ `annotated_cell_data_file` = A .csv file with the following columns:
+    + `Metadata_sample_name` = Sample name matching a value in the `sample_metadata_file` file.  
+    + `cell_type` = name of the cell type being identified.
+    + `ObjectNumber` = number identifiying a cell. Needs to be unique within each sample. 
+    +  Columns with the expression values of the markers used for clustering, the names should match the values in the `threshold_expression` column in the `cell_thresholding_metadata` file.
 
 **Outputs:**  
+The thresholded cell table is a .csv table with the same columns as the input table plus the following annotations:
++ `CellType_Thresholded`: columns, one for each value of the `cell_type` column in the `cell_thresholding_metadata` file. Its value can be one of:  
+    + `NA` = This cell was not annotated because it has a different `cell_type` from the one being phenotyped.
+    + `cell_phenotype` = One of the values of the `phenotype_name` column. If a cell passes more than one `threshold_expression` for the same `cell_type` then it is with the value of `phenotype_name` corresponding to the last passed `threshold_expression` in the `cell_thresholding_metadata` file.
+    + `UNASSIGNED` = If the cell does not pass any `threshold_expression` for that `cell_type`.  
+
+The thresholded cell table is saved at: `$output_folder/thresholded_cells.csv`  
+
+This process can be skipped by setting the `skip_cell_thresholding` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true` 
 
 ## C.4B.2) Expression thresholding visualisation <a name="#expression_thresholding_visualisation"></a>
+This process allows to plot the results of the cell phenotyping by the [expression thresholding](##expression_thresholding) process.
+The input annotated cell data for this process can be derived from:  
++ Annotated cell data generated in the [expression thresholding](##expression_thresholding) process.
++ Annotated cell data specified by the user with the `thresholded_cell_data_file` file if the [expression thresholding](##expression_thresholding) process is skipped.  
+**Inputs and parameters:**
++ `cell_thresholding_metadata` Metadata file defining thresholds and phenotypes:
+    + `cell_type` =  name of the cell type to use for phenotyping. Set to `"NA"` to use all cells in the sample. 
+    + `phenotype_name` = name of the phenotype to use for cells passing the expression thresholding.
+    + `threshold_expression` = Definition of the threshold or thresholds to apply. It should be written as `marker_expression_column` `comparison operator` (accepted operators are `>`, `<`, `>=`, `<=`, `==`, `!=`) `value`. Marker intesities can be combined with arithmetic operators (`+`, `-`, `*`, `/`, ...). Expressions for different thresholds can be combined with logical operators (`&`, `|`, `!`).
+If a cell passes more than one `threshold_expression` for the same `cell_type` then it is with the value of `phenotype_name` corresponding to the last passed `threshold_expression` in the `cell_thresholding_metadata` file.
+    + `color` = Color used to represent the cell phenotype in barplots, and density plots.
+    + `plotting_markers` = `@` separated list of markers to include in the heatmap for this `cell_type` they must match the names of the `marker_expression_column` in the `thresholded_cell_data_file`
++ `thresholded_cell_data_file` = A .csv file with the following columns:
+    + `Metadata_sample_name` = Sample name matching a value in the `sample_metadata_file` file.  
+    + `cell_type` = name of the cell type being identified.
+    + `ObjectNumber` = number identifiying a cell. Needs to be unique within each sample.
+    + `CellType_Thresholded`columns: one for each value of the `cell_type` column in the `cell_thresholding_metadata` file. 
+    +  `marker_expression_column` columns: columns with the expression values of the markers used for clustering, the names should match the values in the `threshold_expression` column in the `cell_thresholding_metadata` file.
++ `high_color` = Color for the max expression value in the heatmap or UMAP defaults to `"'#FF0000'"`                                                                                         
++ `mid_color` = Color for the midpoint of the expression value in the heatmap or UMAP defaults to `"'#FFFFFF'"`                                                                                          
++ `low_color` = Color for the minimum expression value in the heatmap or UMAP defaults to `"'#0000FF'"`
+Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or hexadecimal #RGB or #RGBA format ("#RRGGBB" or "#RRGGBBAA").
+
+**Outputs:**  
+The output plots are saved at: `$output_folder/Plots/Cell_Threshold_Plots/` :
++ **Barplots:** `$output_folder/Plots/Cell_Type_Plots/Barplots`
+    .pdf files (one for each `cell_type`) with barplots with the proportions of all `phenotype_name` + unassigned cells in:
+    + Each sample: one bar per sample.
+    + Category (optional): one bar per category, If the [comparison column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) in the `sample_metadata_file` file contains 2 categories.
+ + **Overlays:** `$output_folder/Plots/Cell_Type_Plots/Overlays/`  
+    + One `cell_type-overlay-sample_name.tiff` image for each `cell_type` for each sample. Each cell is coloured by `phenotype_name` according to the color specified in the `color` of the `cell_thresholding_metadata` file.
+    + overlay_legend.pdf: legend mapping each cell type to its color. 
++ **Boxplots:** `$output_folder/Plots/Cell_Threshold_Plots/Boxplots/`    
+    If the [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of the `sample_metadata_file` has exactly 2 (non `"NA"`) categories: 
+      For each `cell_type` in the `cell_thresholding_metadata` file a .pdf file is produced, the file contains one boxplot for each `phenotype_name`, with the percentage of cells belonging to that `phenotype_name` on the total cells in the cell phenotype. The FDR is calculated using the Benjamini-Hochberg procedure for all cell phenotypes.
++ **Density Plots**: `Plots/Cell_Threshold_Plots/Density_Plots/`  
+   Density plots showing the distribution of cells of the `cell_type` according to the expression of all the markers in the `threshold_expression` of each `phenotype_name`. The number of cells and the expression values are represented in Log scale.
++ **Heatmaps**: `$output_folder/Plots/Cell_Threshold_Plots/Heatmaps`   
+   For each `cell_type` a .pdf file is produced containing an heatmap showing for each `phenotype_name` the expression of the markers specified in the `plotting_markers` column of the `cell_thresholding_metadata` file.
 
 ## C.5A.1) Homotypic spatial analysis <a name="#homotypic_spatial_analysis"></a>
 

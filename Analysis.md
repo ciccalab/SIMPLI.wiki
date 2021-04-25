@@ -76,14 +76,14 @@ This process is used to perform the image preprocessing that will generate the f
 
 **Inputs and parameters:**
 + `cp4_preprocessing_cppipe` Path to the CellProfiler4 pipeline file used for image preprocessing. See the [CellProfiler4 pipeline page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines#image-preprocessing-pipeline) for its requirements.
-+ `normalized_metadata_file` with the [raw tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `normalized_metadata_file` with the [normalised tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
 
 **Outputs:**
 + Preprocessed Images: (uncompressed 16 bit single-channel tiff)  
     `$output_folder/Images/Preprocessed/sample_name/sample_name-label-Preprocessed.tiff`
 + Metadata:
     + Metadata for all images from all samples `$output_folder/Images/Preprocessed/preprocessed_tiff_metadata.csv`  
-    + By sample metadata for the raw images is also output at at:  
+    + By sample metadata for the preprocessed images is also output at at:  
        + `$output_folder/Images/Preprocessed/sample_name/sample_name-preprocessed_metadata.csv` in long format.
        + `$output_folder/Images/Preprocessed/sample_name-cp4-preprocessed_metadata.csv` in CellProfiler4 compatible wide format.
 
@@ -281,9 +281,8 @@ The cell type level plots are saved in `$output_folder/Plots/Cell_Type_Plots/` a
 
 + **Boxplots (Optional):** `$output_folder/Plots/Cell_Type_Plots/Boxplots/`  
     If the [comparison column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) in the `sample_metadata_file` file contains 2 categories,two pdf files are porduced each, with a boxplot for each cell type:
-        + `boxplots.pdf` = boxplots including `"UNASSIGNED"` cells.
-        + `assigned_ony_boxplots.pdf` = boxplots excluding `"UNASSIGNED"` cells.
-
+    + `boxplots.pdf` = boxplots including `"UNASSIGNED"` cells.
+    + `assigned_ony_boxplots.pdf` = boxplots excluding `"UNASSIGNED"` cells.  
 The FDR is calculated with the Benjamini-Hochberg procedure. 
 
 This process can be skipped by setting the `skip_type_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.

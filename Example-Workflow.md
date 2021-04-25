@@ -118,7 +118,7 @@ This process performs 99th percentile normalisation of the raw tiff images gener
    + Metadata for all images from all samples: `$output_folder/Images/Normalized/normalized_tiff_metadata.csv`  
    + By sample metadata for the normalised images is also output at at:  
        + `test_output/Images/Normalized/sample_name/sample_name-normalized_tiff_metadata.csv` in long format.
-       + `test_output/Images/Normalized/sample_name/sample_name-normalized_tiff_metadata.csv` in CellProfiler4 compatible wide format.
+       + `test_output/Images/Normalized/sample_name/sample_name-cp4_normalized_tiff_metadata.csv` in CellProfiler4 compatible wide format.
 
 ### A.3) Image thresholding and masking <a name="#image_thresholding_and_masking"></a>
 
@@ -162,7 +162,6 @@ We are also measuring the following normalised areas:
 
 **Outputs:**
 The area measurements are saved in `test_output/area_measurements.csv`.
-
 All areas are in pixel<sup>2</sup>.
 
 ### B.2) Pixel-based analysis visualisation <a name="#pixel_analysis_visualisation"></a>
@@ -177,7 +176,12 @@ FDR is calculated using the number of different `marker` values for each value o
 
 **Outputs:**
 The area measurements are saved in `test_output/Plots/Area_Plots/Boxplots/` a separate folder is created for each `main_marker`.
-For each `main_marker` a pdf file (`test_output/Plots/Area_Plots/Boxplots/main_marker/main_marker_area_boxplots.pdf`) containing a boxplot for each value of `marker` associated to that `main_marker`.
+For each `main_marker` a pdf file (`test_output/Plots/Area_Plots/Boxplots/main_marker/main_marker_area_boxplots.pdf`) containing a boxplot for each value of `marker` associated to that `main_marker`.  
+In this example analysis we produce the following boxplots:
++ `total_ROI_area/total_ROI_area_boxplots.pdf` 
++ `CD3/CD3_boxplots.pdf`
++ `CD68/CD68_boxplots.pdf`
++ `PanKeratin_or_eCadherin/PanKeratin_or_eCadherin_boxplots.pdf`
 
 ## C) Cell-based analysis <a name="cell_analysis"></a>
 The cell-based analysis aims to investigate the qualitative and quantitative cell representation within the imaged tissue through (1) cell segmentation, cell phenotyping by unsupervised clustering and expression thresholding and spatial analysis of cell densities (homotypic spatial analysis) and distances (heterotypic spatial analysis).
@@ -264,7 +268,11 @@ The cell type level plots are saved in `test_output/Plots/Cell_Type_Plots/` and 
     + overlay_legend.pdf: legend mapping each cell type to its color. 
 
 + **Boxplots:** `test_output/Plots/Cell_Type_Plots/Boxplots/`  
-    A .pdf file is produced with one boxplot for each cell type + unassigned cells. The FDR is calculated with the Benjamini-Hochberg procedure. 
+       If the [comparison column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) in the `sample_metadata_file` file contains 2 categories,two pdf files are porduced each, with a boxplot for each cell type:
+    + `boxplots.pdf` = boxplots including `"UNASSIGNED"` cells.
+    + `assigned_ony_boxplots.pdf` = boxplots excluding `"UNASSIGNED"` cells.  
+
+The FDR is calculated with the Benjamini-Hochberg procedure.
 
 ## C.4) Cell Phenotyping <a name="#cell_phenotyping"></a>
 In the example analysis we phenotype cells using both phenotyping methods offered by SIMPLI:
@@ -314,18 +322,22 @@ This process allows to plot the results of the [unsupervised clustering](##unsup
 + `low_color` = Color for the minimum expression value in the heatmap or UMAP = `"'#0000FF'"`
 
 **Outputs:**  
-The plots illustrating the results of the unsupervised clustering are saved in `test_output/Plots/Cell_Cluster_Plots/` and they are divided in:
-+ **UMAPs:** `test_output/Plots/Cell_Cluster_Plots/T_Cells/UMAPs/`  
-    For each clustering resolution a .pdf file with UMAP plots colored by: 
-    + Sample
-    + Cluster: clusters at this level of resolution.
-    + Marker: [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).
+The plots illustrating the results of the unsupervised clustering are saved in `test_output/Plots/Cell_Cluster_Plots/`
+In this example analysis we produce the following UMAPs:
+`test_output/Plots/Cell_Cluster_Plots/T_Cells/UMAPs`:
++ UMAPs-res_0.1_ids.pdf
++ UMAPs-res_0.3_ids.pdf
++ UMAPs-res_0.5_ids.pdf
++ UMAPs-res_0.9_ids.pdf
++ UMAPs-res_1.5_ids.pdf  
 
-+ **Boxplots:** `test_output/Plots/Cell_Cluster_Plots/T_Cells/Cluster_Comparisons/`  
-      For each level of resolution a .pdf file is produced, the file contains:  
-          + Heatmap: showing for each cluster the expression of the [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).<br>
-          + Boxplots: one for each cluster, with the percentage of cells belonging to that cluster on the total cells in the clustered cell type. The FDR is calculated using the Benjamini-Hochberg procedure for all clusters.
-
+In this example analysis we produce the following boxplots and heatmaps:
+`test_output/Plots/Cell_Cluster_Plots/T_Cells/Cluster_Comparisons`:
++ res_0.1_ids-plots.pdf
++ res_0.3_ids-plots.pdf
++ res_0.5_ids-plots.pdf
++ res_0.9_ids-plots.pdf
++ res_1.5_ids-plots.pdf
 
 ### C.4B.1) Expression thresholding <a name="#expression_thresholding"></a>
 This process allows to phenotype cells from one or more set by expression thresholding. The input cell data for this process is derived from cell data annotated in the [cell masking](##cell_masking) process.
@@ -365,19 +377,34 @@ The input cell masks for this process are derived from the [cell segmentation](#
  
 **Outputs:**  
 The output plots are saved at: `test_output/Plots/Cell_Threshold_Plots/` :
-+ **Barplots:** `test_output/Plots/Cell_Type_Plots/Barplots`
-    .pdf files (one for each `cell_type`) with barplots with the proportions of all `phenotype_name` + unassigned cells in:
-    + Each sample: one bar per sample.
-    + Category: one bar per category.
- + **Overlays:** `test_output/Plots/Cell_Type_Plots/Overlays/`  
-    + One `cell_type-overlay-sample_name.tiff` image for each `cell_type` for each sample. Each cell is coloured by `phenotype_name` according to the color specified in the `color` of the `cell_thresholding_metadata` file.
-    + overlay_legend.pdf: legend mapping each cell type to its color. 
-+ **Boxplots:** `test_output/Plots/Cell_Threshold_Plots/Boxplots/`      
-      For each `cell_type` in the `cell_thresholding_metadata` file a .pdf file is produced, the file contains one boxplot for each `phenotype_name`, with the percentage of cells belonging to that `phenotype_name` on the total cells in the cell phenotype. The FDR is calculated using the Benjamini-Hochberg procedure for all cell phenotypes.
-+ **Density Plots**: `test_output/Plots/Cell_Threshold_Plots/Density_Plots/`  
-   Density plots showing the distribution of cells of the `cell_type` according to the expression of all the markers in the `threshold_expression` of each `phenotype_name`. The number of cells and the expression values are represented in Log scale.
-+ **Heatmaps**: `test_output/Plots/Cell_Threshold_Plots/Heatmaps`   
-   For each `cell_type` a .pdf file is produced containing an heatmap showing for each `phenotype_name` the expression of the markers specified in the `plotting_markers` column of the `cell_thresholding_metadata` file.
+In this example analysis we produce the following plots:
++ Barplots = `test_output/Plots/Cell_Threshold_Plots/Barplots:`
+    + `Dendritic_Cells-barplots.pdf`
+    + `Epithelial_Cells-barplots.pdf`
+    + `Macrophages-barplots.pdf`
+    + `T_Cells-barplots.pdf`
++ Boxplots = `test_output/Plots/Cell_Threshold_Plots/Boxplots:`
+    + `Dendritic_Cells-boxplots.pdf`
+    + `Epithelial_Cells-boxplots.pdf`
+    + `Macrophages-boxplots.pdf`
+    + `T_Cells-boxplots.pdf`
++ Density Plots = `test_output/Plots/Cell_Threshold_Plots/Density_Plots:`
+    + `CD16_Dendritic_Cells-Intensity_MeanIntensity_CD16-density.pdf`
+    + `Ki67_CD8_T_Cells-Intensity_MeanIntensity_CD8a-density.pdf`
+    + `CD16_Macrophages-Intensity_MeanIntensity_CD16-density.pdf`
+    + `Ki67_CD8_T_Cells-Intensity_MeanIntensity_Ki67-density.pdf`
+    + `CD4_T_Cells-Intensity_MeanIntensity_CD4-density.pdf
+    + `Proliferating_Epithelium-Intensity_MeanIntensity_Ki67-density.pdf`
+    + `CD8_T_Cells-Intensity_MeanIntensity_CD8a-density.pdf`
+    + `T_Regs-Intensity_MeanIntensity_CD4-density.pdf`
+    + `Ki67_CD4_T_Cells-Intensity_MeanIntensity_CD4-density.pdf`
+    + `T_Regs-Intensity_MeanIntensity_FoxP3-density.pdf`
+    + `Ki67_CD4_T_Cells-Intensity_MeanIntensity_Ki67-density.pdf`
++ Heatmaps = `test_output/Plots/Cell_Threshold_Plots/Heatmaps:`
+    + `Dendritic_Cells-heatmap.pdf`
+    + `Epithelial_Cells-heatmap.pdf`
+    + `Macrophages-heatmap.pdf`
+    + `T_Cells-heatmap.pdf`
 
 ## C.5) Spatial Analyses <a name="#spatial_analyses"></a>
 In the example analysis we perform both types of spatial analyses provided by SIMPLI:
@@ -386,19 +413,26 @@ In the example analysis we perform both types of spatial analyses provided by SI
 
 ## C.5A.1) Homotypic spatial analysis <a name="#homotypic_spatial_analysis"></a>
 This process allows to identify high-density aggregations of cells of a given cell type or phenotype using the [DBSCAN: Density-Based Spatial Clustering and Application with Noise](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page) algorithm as implemented in the [fpc R Package](https://cran.r-project.org/web/packages/fpc/).
-The input annotated cell data for this process are derived from:  
-+ Annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.                                                                                                                                             
-+ Cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
-The analyses can be performed on cell types and phenotypes also from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter, but this is not showcased in the example analysis.                 .
+The input annotated cell data for this process are derived from:
++ [cell masking](##cell_masking) process                                                                                          
++ [expression thresholding](##expression_thresholding) process
+The analyses can be performed on cell types and phenotypes also from the [unsupervised clustering](##unsupervised_clustering), but this is not showcased in the example analysis.                 .
 
 **Inputs and parameters:**
-+ `homotypic_interactions_metadata`  
++ `homotypic_interactions_metadata`: [file](https://raw.githubusercontent.com/ciccalab/SIMPLI/master/test/metadata/homotypic_interactions_metadata.csv)  
 + File/s with the cell data
+
+In this example analysis we analyse the homotypic interactions of the following cell phenotypes:
++ Proliferating Epithelium (identified by phenotyping by [expression thresholding]()) 
++ Macrophages (identified by [cell masking]())
+For both phenotypes a minimum density of 5 cells/um<sup>2</sup> is required to identify a cluster.
 
 **Outputs:**  
 The output of this process is stored at: `test_output/Homotypic_interactions`
-+ Files for individual `cell_types` are stored at: `test_output/Homotypic_interactions/cell_type/cell_type-homotypic_clusters.csv`
-+ A total file collecting the annotations for all `cell_types` are stored at: `test_output/Homotypic_interactions/homotypic_interactions.csv`
++ Files for individual `cell_types` are stored at:
+    + `test_output/Homotypic_interactions/Macrophages/Macrophages-homotypic_clusters.csv`
+    + `test_output/Homotypic_interactions/Proliferating_Epithelium/Proliferating_Epithelium-homotypic_clusters.csv`
++ A total file collecting the annotations for both `cell_types` are stored at: `test_output/Homotypic_interactions/homotypic_interactions.csv`
 
 ## C.5A.2) Homotypic spatial analysis visualisation <a name="#homotypic_spatial_analysis_visualisation"></a>
 This process allows to plot the results of the [homotypic spatial analysis](##homotypic_spatial_analysis) process.
@@ -415,6 +449,14 @@ Position maps: Map of the image showing dots representing the position of the ce
 + `color` from the `thresholded_cell_data_file`: cells belonging to a DBSCAN cluster.
 One file for each cell type / phenotype for each sample named: `test_output/Plots/Homotypic_Interaction_Plots/cell_type/cell_type-CRC_1-homotypic.pdf`.
   
+For this analysis the produced plots are:
++ `test_output/Plots/Homotypic_Interaction_Plots/Macrophages`:
+   + `Macrophages-CRC_1-homotypic.pdf` 
+   + `Macrophages-CRC_2-homotypic.pdf`
++ `test_output/Plots/Homotypic_Interaction_Plots/Proliferating_Epithelium`:
+   + `Proliferating_Epithelium-CRC_1-homotypic.pdf` 
+   + `Proliferating_Epithelium-CRC_2-homotypic.pdf`
+
 ## C.5B.1) Heterotypic spatial analysis <a name="#heterotypic_spatial_analysis"></a>
 This process allows to measure the distribution of the minimum distances between cells of two user defined cell types or phenotypes. This process measueres the distances between all cells of the 1st cell type or phenotype and all cells of the 2nd cell or phenotype, and for each cell of the first cell type or phenotype it returns the minimum distance to a cell of the 2nd cell type or phenotype.
 The input annotated cell data for this process can be derived from:  

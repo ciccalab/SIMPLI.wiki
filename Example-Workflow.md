@@ -147,7 +147,7 @@ This process measures the areas of interest and normalises them on the selected 
 
 **Inputs and parameters:**
 + `preprocessed_metadata_file` with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
-+ `area_measurements_metadata` Path to the `area_measurements_metadata` [file](https://raw.githubusercontent.com/ciccalab/SIMPLI/master/test/metadata/marker_area_metadata.csv).
++ `area_measurements_metadata` = `/test/metadata/marker_area_metadata.csv` Path to the `area_measurements_metadata` [file](https://raw.githubusercontent.com/ciccalab/SIMPLI/master/test/metadata/marker_area_metadata.csv).
   
 In this example analysis we are measuring the areas of each marker normalised over the areas of the ROI plus the following combinations of markers corresponding to different T cell phenotypes normalised over the area of the T cell population defined by `CD3`: 
 + CD3 & CD45RA,CD3   = Naive T cells.                                                                                                     
@@ -175,3 +175,38 @@ FDR is calculated using the number of different `marker` values for each value o
 **Outputs:**
 The area measurements are saved in `test_output/Plots/Area_Plots/Boxplots/` a separate folder is created for each `main_marker`.
 For each `main_marker` a pdf file (`test_output/Plots/Area_Plots/Boxplots/main_marker/main_marker_area_boxplots.pdf`) containing a boxplot for each value of `marker` associated to that `main_marker`.
+
+# C) Cell-based analysis <a name="cell_analysis"></a>
+The cell-based analysis aims to investigate the qualitative and quantitative cell representation within the imaged tissue through (1) cell segmentation, cell phenotyping by unsupervised clustering and expression thresholding and spatial analysis of cell densities (homotypic spatial analysis) and distances (heterotypic spatial analysis).
+
+## C.1) Cell segmentation <a name="#cell_segmentation"></a>
+Generate single-cell data is `.csv` format and the cell masks in tiff format. The input data for this process can is derived from images generated in the [image thresholding and masking](##image_thresholding_and_masking) process.
+
+**Inputs and parameters:**
++ `preprocessed_metadata_file` with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `cp4_segmentation_cppipe` = [test/cellprofiler_pipelines/preprocessing_example.cppipe](https://raw.githubusercontent.com/ciccalab/SIMPLI/master/test/cellprofiler_pipelines/cell_segmentation_example.cppipe) used for cell segmentation. See the [CellProfiler4 pipeline page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines#cell-segmentation-pipeline) for its requirements.
+
+In this example we:
+1. Generate an image corresponding to our cell membranes with the [ImageMath](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/imageprocessing.html#imagemath) CellProfiler4 module, by adding the following channels:
+    + CD45
+    + Pan-Keratin
+    + E-Cadherin
+2. Identify the nuclei with the [IdentifyPrimaryObjects](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/objectprocessing.html#identifyprimaryobjects) CellProfiler4 module.
+3. Expand the nuclei annotations using the membrane image with the [IdentifySecondaryObjects](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/objectprocessing.html#identifysecondaryobjects) CellProfiler4 module to obtain the cells.
+4. Generate the cell masks with the [ConvertObjectsToImage](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/objectprocessing.html#identifyprimaryobjects) CellProfiler4 module.
+5. Measure the intensity of each marker in our panel (from the [preprocessed images](##image_thresholding_and_masking) without background noise) with the [MeasureObjectIntensity](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/measurement.html#measureobjectintensity) CellProfiler4 module.
+6. Measure the size/shape parameters of each cell with the [MeasureObjectSizeShape](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/measurement.html#measureobjectsizeshape) CellProfiler4 module.
+7. Save the cell mask images with the with the [SaveImages](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/fileprocessing.html#saveimages) CellProfiler4 module.
+8. Export the single-cell data with all measurements to a `.csv` file (compatible with Excel) with the [ExportToSpreadsheet](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/fileprocessing.html#exporttospreadsheet) CellProfiler4 module.
+
+**Outputs:**
++ **Single cell data**:
+    + Single cell data for all samples: `test_output/Segmentation/unannotated_cells.csv`
+    + Single cell data for each sample separately: `test_output/Segmentation/sample_name/sample_name-Cells.csv` 
++ **Cell masks**:  
+   Cell masks in uint16 tiff format: `test_output/Segmentation/sample_name/sample_name-Cell_Mask.tiff`
+   To each cell is associated a unique identity number from 1 to 2<sup>16</sup>-1. All the pixel belonging to a given cell have their value set to its identity number. Pixels not belonging to any cell are set to 0.  
+   These images are compatible with several other tools for downstream analysis including:
+   + [CellProfiler4](https://github.com/BodenmillerGroup/cytomapper): The cells can be imported as objects from the image.
+   + [Histocat](https://github.com/BodenmillerGroup/histoCAT) 
+   + [cytomapper](https://github.com/BodenmillerGroup/cytomapper)

@@ -124,8 +124,8 @@ This process can be skipped by setting the `skip_area` [parameter](https://githu
 ## B.2) Pixel-based analysis visualisation <a name="#pixel_analysis_visualisation"></a>
 Generate boxplots showing the comparisons of the distributions of normalised marker-positive areas between 2 categories of samples.
 The input data for this process can be derived from:
-+ images generated in the [image thresholding and masking](##image_thresholding_and_masking) process.
-+ images specified by the user with the `preprocessed_metadata_file` file if the [image thresholding and masking](##image_thresholding_and_masking) process is skipped.
++ areas measured in the [measurement of positive marker areas](##measurement_of_positive_marker_areas) process.
++ areas specified by the user with the `area_measurements_file` file if the [measurement of positive marker areas](##measurement_of_positive_marker_areas) process is skipped.
 
 **Inputs and parameters:**
 + `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis.

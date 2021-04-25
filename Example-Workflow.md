@@ -58,3 +58,120 @@ In alternative the example analysis can be run from an existing installation of 
 
 ## Analysis of two normal colon mucosa samples with SIMPLI.
 
+# SIMPLI Analysis Steps
++ A) [Raw image processing](#raw_image_processing)
+    + (A.1) [Image extraction](##image_extraction)
+    + (A.2) [Image normalisation](##image_normalisation)
+    + (A.3) [Image thresholding and masking](##image_thresholding_and_masking)
++ B) [Pixel-based analysis](#pixel_analysis)
+    + (B.1) [Measurement of positve-marker areas](##measurement_of_positive_marker_areas)
+    + (B.2) [Pixel-based analysis visualisation](##pixel_analysis_visualisation)
++ C) [Cell-based analysis](#cell_analysis)
+    + (C.1) [Cell segmentation](##cell_segmentation)
+    + (C.2) [Cell masking](##cell_masking)
+    + (C.3) [Cell masking visualisation](##cell_masking_visualisation)
+    + (C.4A.1) [Unsupervised clustering](##unsupervised_clustering)
+    + (C.4A.2) [Unsupervised clustering visualisation](##unsupervised_clustering_visualisation)
+    + (C.4B.1) [Expression thresholding](##expression_thresholding)
+    + (C.4B.2) [Expression thresholding visualisation](##expression_thresholding_visualisation)
+    + (C.5A.1) [Homotypic spatial analysis](##homotypic_spatial_analysis)
+    + (C.5A.2) [Homotypic spatial analysis visualisation](##homotypic_spatial_analysis_visualisation)
+    + (C.5B.1) [Heterotypic spatial analysis](##heterotypic_spatial_analysis)
+    + (C.5B.2) [Heterotypic spatial analysis visualisation](##heterotypic_spatial_analysis_visualisation)
+
+# A) Raw image processing <a name="raw_image_processing"></a>
+The first step in the example analysis workflow is the preprocessing of raw images and it consists of 3 processes:
++ (A.1) [Image extraction](##image_extraction)
++ (A.2) [Image normalisation](##image_normalisation)
++ (A.3) [Image thresholding and masking](##image_thresholding_and_masking)
+
+## A.1) Image Extraction <a name="#image_extraction"></a>
+In this process tiff files are extracted from the raw acquisition data from imaging mass cytometry:
+
+**Inputs and parameters:**
++ `raw_metadata_file`  =  [test/meatdata/raw_file_metadata.csv](https://raw.githubusercontent.com/ciccalab/SIMPLI/master/test/metadata/raw_file_metadata.csv): [ROI metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#raw-imc-metadata-file).
++ `channel_metadata_file` = [test/meatdata/channel_metadata.csv](https://raw.githubusercontent.com/ciccalab/SIMPLI/master/test/metadata/channel_metadata.csv): [metal and channel metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#channel-metadata-file).
++ `tiff_type` type of tiff = `"single"`  
+
+**Outputs:**
++ Images: Uncompressed single channel 16 bit tiff files (one for each of the 27 selected channels) (`$test_output/Images/Raw/sample_name/sample_name-label-raw.tiff`)
++ Metadata:
+    + Metadata for all images from both samples: `$test_output/Images/Raw/raw_tiff_metadata.csv`  
+    + By sample metadata for the raw images is also output at at:  
+      `$test_output/Images/Raw/sample_name/sample_name-raw_tiff_metadata.csv`
+ 
+## A.2) Image normalisation <a name="#image_normalisation"></a>
+This process performs 99th percentile normalisation of the raw tiff images generated in the [Image extraction](##image_extraction) process. 
+
+**Inputs and parameters:**
++ `raw_metadata_file`  with the [raw tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `tiff_type` = `"single"`  
+
+**Outputs:**
++ Normalised Images: Images (uncompressed 16 bit tiff) can be output in two different formats:
+    + single channel tiff files (one for each of the selected channels) (`$output_folder/Images/Normalized/sample_name/sample_name-label-normalized.tiff`)
+    + .ome.tiff files (one per sample, the order of channels is the same as in the the `channel_metadata` file). (`output_folder/Images/Normalized/sample_name/sample_name-ALL-normalized.ome.tiff`)
++ Metadata:
+   + Metadata for all images from all samples: `$output_folder/Images/Normalized/normalized_tiff_metadata.csv`  
+   + By sample metadata for the normalised images is also output at at:  
+       + `test_output/Images/Normalized/sample_name/sample_name-normalized_tiff_metadata.csv` in long format.
+       + `test_output/Images/Normalized/sample_name/sample_name-normalized_tiff_metadata.csv` in CellProfiler4 compatible wide format.
+
+## A.3) Image thresholding and masking <a name="#image_thresholding_and_masking"></a>
+
+This process is used to perform the image preprocessing that will generate the final images, which then will be used as input for the [pixel-based](#pixel_analysis) or the [cell-based](#cell_analysis) analysis. The input images for this process are derived from the images generated in the [Image normalisation](##image_normalisation) process.
+
+**Inputs and parameters:**
++ `normalized_metadata_file` with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `cp4_preprocessing_cppipe` =  [test/cellprofiler_pipelines/preprocessing_example.cppipe](https://raw.githubusercontent.com/ciccalab/SIMPLI/master/test/cellprofiler_pipelines/preprocessing_example.cppipe). See the [CellProfiler4 pipeline page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines#image-preprocessing-pipeline) for its requirements.
+
+In this example for each marker we:
+1. Generate a mask without background noise by thresholding with the [Threshold](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/imageprocessing.html#threshold) CellProfiler4 module.
+2. Mask the normalised image with the mask to remove its background noise with the[MaskImage](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/imageprocessing.html#maskimage) CellProfiler4 module.
+3. Save the resulting image as an uncompressed 16 bit single channel tiff file with the [SaveImages](https://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.1.3/modules/fileprocessing.html#saveimages) CellProfiler4 module.
+
+**Outputs:**
++ Preprocessed Images: (uncompressed 16 bit single-channel tiff)  
+    `test_output/Images/Preprocessed/sample_name/sample_name-label-Preprocessed.tiff`
++ Metadata:
+    + Metadata for all images from all samples `$output_folder/Images/Preprocessed/preprocessed_tiff_metadata.csv`  
+    + By sample metadata for the raw images is also output at at:  
+       + `test_output/Images/Preprocessed/sample_name/sample_name-preprocessed_metadata.csv` in long format.
+       + `test_output/Images/Preprocessed/sample_name-cp4-preprocessed_metadata.csv` in CellProfiler4 compatible wide format.
+
+# B) Pixel-based analysis <a name="pixel_analysis"></a>
+The pixel-based approach implemented in SIMPLI enables the quantification of pixels which are positive for a specific marker or combination of markers. These marker-positive areas can be normalised over the area of the whole image, or the areas of an image mask defined by a the combination of any of the input images with logical operators.
+
+## B.1) Measurement of positve-marker areas <a name="#measurement_of_positive_marker_areas"></a>
+This process measures the areas of interest and normalises them on the selected image masks according to the input metadata. The input images for this process is derived from images generated in the [image thresholding and masking](##image_thresholding_and_masking) process.
+
+**Inputs and parameters:**
++ `preprocessed_metadata_file` with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `area_measurements_metadata` Path to the `area_measurements_metadata` [file](https://raw.githubusercontent.com/ciccalab/SIMPLI/master/test/metadata/marker_area_metadata.csv).
+  
+In this example analysis we are measuring the areas of each marker normalised over the areas of the ROI plus the following combinations of markers corresponding to different T cell phenotypes normalised over the area of the T cell population defined by `CD3`: 
++ CD3 & CD45RA,CD3   = Naive T cells.                                                                                                     
++ CD3 & CD8a,CD3     = CD8<sup>+</sup> T cells.                                                                                                     
++ CD3 & CD4 & !CD8a,CD3 = CD4<sup>+</sup>CD8<sup>-</sup> T cells.
+We are also measuring the following normalised areas:                                                                                                   
++ CD68 & CD16,CD68 = CD16<sup>+</sup> Macrophages (macrophages are defined as CD68<sup>+</sup> areas).                                                                                                
++ Vimentin,PanKeratin | eCadherin = Vimentin positive areas overlapping epithelial areas (we expect to see very little to no overlap).    
+
+**Outputs:**
+The area measurements are saved in `test_output/area_measurements.csv`.
+
+All areas are in pixel<sup>2</sup>.
+
+## B.2) Pixel-based analysis visualisation <a name="#pixel_analysis_visualisation"></a>
+Generate boxplots showing the comparisons of the distributions of normalised marker-positive areas between 2 categories of samples.
+The input data for this process is derived from 
+
+**Inputs and parameters:**
++ `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis.
++ `area_measurements_file` Path to the `area_measurements_file`.
+
+FDR is calculated using the number of different `marker` values for each value of `main_marker`.
+
+**Outputs:**
+The area measurements are saved in `test_output/Plots/Area_Plots/Boxplots/` a separate folder is created for each `main_marker`.
+For each `main_marker` a pdf file (`test_output/Plots/Area_Plots/Boxplots/main_marker/main_marker_area_boxplots.pdf`) containing a boxplot for each value of `marker` associated to that `main_marker`.

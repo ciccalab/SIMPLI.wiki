@@ -280,7 +280,11 @@ The cell type level plots are saved in `$output_folder/Plots/Cell_Type_Plots/` a
     + overlay_legend.pdf: legend mapping each cell type to its color. 
 
 + **Boxplots (Optional):** `$output_folder/Plots/Cell_Type_Plots/Boxplots/`  
-    If the [comparison column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) in the `sample_metadata_file` file contains 2 categories, a .pdf file is produced with one boxplot for each cell type + unassigned cells. The FDR is calculated with the Benjamini-Hochberg procedure. 
+    If the [comparison column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) in the `sample_metadata_file` file contains 2 categories,two pdf files are porduced each, with a boxplot for each cell type:
+        + `boxplots.pdf` = boxplots including `"UNASSIGNED"` cells.
+        + `assigned_ony_boxplots.pdf` = boxplots excluding `"UNASSIGNED"` cells.
+
+The FDR is calculated with the Benjamini-Hochberg procedure. 
 
 This process can be skipped by setting the `skip_type_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 

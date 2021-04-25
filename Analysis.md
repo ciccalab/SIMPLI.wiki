@@ -356,7 +356,7 @@ The plots illustrating the results of the unsupervised clustering are saved in `
     + Cluster: clusters at this level of resolution.
     + Marker: [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).
 
-+ **Boxplots (Optional):** `$output_folder/Plots/Cell_Type_Plots/Boxplots/`  
++ **Boxplots (Optional):** `$output_folder/Plots/Cell_Cluster_Plots/Boxplots/`  
     If the [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of the `sample_metadata_file` has exactly 2 (non `"NA"`) categories: 
       For each level of resolution a .pdf file is produced, the file contains:  
           + Heatmap: showing for each cluster the expression of the [markers used for the clustering](https://github.com/ciccalab/SIMPLI/wiki/Input#cell-types-metadata-file).<br>

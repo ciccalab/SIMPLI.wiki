@@ -50,7 +50,7 @@ This process can be skipped by setting the `skip_conversion` [parameter](https:/
 This process performs 99th percentile normalisation of the raw tiff images generated in the [Image extraction](##image_extraction) process or specified by the user with if the [image extraction](##image_extraction) process is skipped.
 
 **Inputs and parameters:**
-+ `raw_metadata_file`  with the [raw tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `raw_metadata_file`  with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
 + `tiff_type` type of tiff [output](https://github.com/ciccalab/SIMPLI/wiki/Run#output) (`"single"` or `"ome"`).  
 
 **Outputs:**

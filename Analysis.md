@@ -59,9 +59,9 @@ This process performs 99th percentile normalisation of the raw tiff images gener
     + .ome.tiff files (one per sample, the order of channels is the same as in the the `channel_metadata` file). (`output_folder/Images/Normalized/sample_name/sample_name-ALL-normalized.ome.tiff`)
 + Metadata:
    + Metadata for all images from all samples: `$output_folder/Images/Normalized/normalized_tiff_metadata.csv`  
-   + By sample metadata for the raw images is also output at at:  
-       + `$output_folder/Images/Raw/sample_name/sample_name-normalized_tiff_metadata.csv` in long format.
-       + `$output_folder/Images/Raw/sample_name/sample_name-normalized_tiff_metadata.csv` in CellProfiler4 compatible wide format.
+   + By sample metadata for the normalized images is also output at at:  
+       + `$output_folder/Images/Normalized/sample_name/sample_name-normalized_tiff_metadata.csv` in long format.
+       + `$output_folder/Images/Normalized/sample_name/sample_name-normalized_tiff_metadata.csv` in CellProfiler4 compatible wide format.
 
 The output of this process is located at: `$output_folder/Images/Normalized/`  
 

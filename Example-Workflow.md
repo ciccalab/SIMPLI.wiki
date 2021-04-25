@@ -76,6 +76,8 @@ In alternative the example analysis can be run from an existing installation of 
     + (C.4B.1) [Expression thresholding](##expression_thresholding)
     + (C.4B.2) [Expression thresholding visualisation](##expression_thresholding_visualisation)
     + (C.5A.1) [Homotypic spatial analysis](##homotypic_spatial_analysis)
+    + (C.5) [Spatial analyses] (##spatial_analyses)
+    + (C.5A.1) [Homotypic spatial analysis](##homotypic_spatial_analysis)
     + (C.5A.2) [Homotypic spatial analysis visualisation](##homotypic_spatial_analysis_visualisation)
     + (C.5B.1) [Heterotypic spatial analysis](##heterotypic_spatial_analysis)
     + (C.5B.2) [Heterotypic spatial analysis visualisation](##heterotypic_spatial_analysis_visualisation)
@@ -264,10 +266,10 @@ The cell type level plots are saved in `test_output/Plots/Cell_Type_Plots/` and 
 + **Boxplots:** `test_output/Plots/Cell_Type_Plots/Boxplots/`  
     A .pdf file is produced with one boxplot for each cell type + unassigned cells. The FDR is calculated with the Benjamini-Hochberg procedure. 
 
-## C.4A) Cell Phenotyping <a name="#cell_phenotyping"></a>
+## C.4) Cell Phenotyping <a name="#cell_phenotyping"></a>
 In the example analysis we phenotype cells using both phenotyping methods offered by SIMPLI:
-+ A) ++Unsupervised Clustering++
-+ B) ++Expression Thresholding++
++ A) **Unsupervised Clustering**
++ B) **Expression Thresholding**
 
 ### C.4A.1) Unsupervised clustering <a name="#unsupervised_clustering"></a>
 This process allows to perform unsupervised clustering on cells from one or more set of cells. The input cell data for this process is derived from cell data annotated in the [cell masking](##cell_masking) process.
@@ -376,3 +378,104 @@ The output plots are saved at: `test_output/Plots/Cell_Threshold_Plots/` :
    Density plots showing the distribution of cells of the `cell_type` according to the expression of all the markers in the `threshold_expression` of each `phenotype_name`. The number of cells and the expression values are represented in Log scale.
 + **Heatmaps**: `test_output/Plots/Cell_Threshold_Plots/Heatmaps`   
    For each `cell_type` a .pdf file is produced containing an heatmap showing for each `phenotype_name` the expression of the markers specified in the `plotting_markers` column of the `cell_thresholding_metadata` file.
+
+## C.5) Spatial Analyses <a name="#spatial_analyses"></a>
+In the example analysis we perform both types of spatial analyses provided by SIMPLI:
++ A) **Homotypic spatial analysis** = Analysis of high density clusters of cells of a given phenotypes.
++ B) **Heterotypic spatial analysis** = Analysis of the minimum distance distribution between different cell phenotypes.
+
+## C.5A.1) Homotypic spatial analysis <a name="#homotypic_spatial_analysis"></a>
+This process allows to identify high-density aggregations of cells of a given cell type or phenotype using the [DBSCAN: Density-Based Spatial Clustering and Application with Noise](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf?source=post_page) algorithm as implemented in the [fpc R Package](https://cran.r-project.org/web/packages/fpc/).
+The input annotated cell data for this process are derived from:  
++ Annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.                                                                                                                                             
++ Cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+The analyses can be performed on cell types and phenotypes also from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter, but this is not showcased in the example analysis.                 .
+
+**Inputs and parameters:**
++ `homotypic_interactions_metadata`  
++ File/s with the cell data
+
+**Outputs:**  
+The output of this process is stored at: `test_output/Homotypic_interactions`
++ Files for individual `cell_types` are stored at: `test_output/Homotypic_interactions/cell_type/cell_type-homotypic_clusters.csv`
++ A total file collecting the annotations for all `cell_types` are stored at: `test_output/Homotypic_interactions/homotypic_interactions.csv`
+
+## C.5A.2) Homotypic spatial analysis visualisation <a name="#homotypic_spatial_analysis_visualisation"></a>
+This process allows to plot the results of the [homotypic spatial analysis](##homotypic_spatial_analysis) process.
+The input annotated cell data for this process is derived from the [homotypic spatial analysis](##homotypic_spatial_analysis) process, while the input cell masks for this process are derived from the [cell segmentation](##cell_segmentation) process.
+
+**Inputs and parameters:**
++ `homotypic_interactions_metadata` 
++ `single_cell_masks_metadata` 
+
+**Outputs:**  
+The output of this process is stored at: `test_output/Plots/Homotypic_interactions_Plots`:
+Position maps: Map of the image showing dots representing the position of the centroid of each cell in the image. Cells are colored in:
++ `black`: cells not belonging to a DBSCAN cluster.
++ `color` from the `thresholded_cell_data_file`: cells belonging to a DBSCAN cluster.
+One file for each cell type / phenotype for each sample named: `test_output/Plots/Homotypic_Interaction_Plots/cell_type/cell_type-CRC_1-homotypic.pdf`.
+  
+## C.5B.1) Heterotypic spatial analysis <a name="#heterotypic_spatial_analysis"></a>
+This process allows to measure the distribution of the minimum distances between cells of two user defined cell types or phenotypes. This process measueres the distances between all cells of the 1st cell type or phenotype and all cells of the 2nd cell or phenotype, and for each cell of the first cell type or phenotype it returns the minimum distance to a cell of the 2nd cell type or phenotype.
+The input annotated cell data for this process can be derived from:  
++ Annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.                                                                                  
++ Cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.                                                                                  
++ Cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+The analyses can be performed on cell types and phenotypes from any combination of these three sources.
+
+**Inputs and parameters:**  
++ `heterotypic_interactions_metadata` metadata file with the following columns:
+    + `cell_file1`: File to read the cell annotations for the first cell type or phenotype from; it must be one of:
+        + `identification`: annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.      
+        + `thresholding`: cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.
+        + `clustering`: cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+    + `cell_type_column1`: Name of the column in the `cell_file` containing the annotation of the first cell tyte or phenotype.
+    + `cell_type1`:  Name of the cell type or phenotype to cluster, must match one of the values of the first `cell_type_column` in the `cell_file`.
+    + `cell_file2`: File to read the cell annotations for the second cell type or phenotype from; it must be one of:
+        + `identification`: annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.      
+        + `thresholding`: cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.
+        + `clustering`: cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
+    + `cell_type_column2`: Name of the column in the `cell_file` containing the annotation of the second cell tyte or phenotype.
+    + `cell_type2`:  Name of the cell type or phenotype to cluster, must match one of the values of the second `cell_type_column` in the `cell_file`.
+ + `cell_file`s:  
+    One for each of the values of the `cell_file` column of the `heterotypic_interactions_metadata` file. It must have these columns: 
+   + `cell_type_column`: Name of the column in the `cell_file` containing the annotation of the cell tyte or phenotype to cluster.
+   + `Metadata_sample_name`: Sample name matching a value in the `sample_metadata_file` file. 
+   + `CellName`: unique identifier for each cell.
+   + `Location_Center_X`: X coordinate of the cell centroid in the image.
+   + `Location_Center_Y`: Y coordinate of the cell centroid in the image.     
+
+**Outputs:**  
+The output of this process is saved at: `$output_folder/Heterotypic_interactions/`             
++ Files for individual combinations cell type or phenotype are stored at: `$output_folder/Heterotypic_interactions/cell_type1-cell_type2/cell_type1-cell_type2-distances.csv`
++ A total file collecting the annotations for all `cell_types` are stored at: `$output_folder/Heterotypic_interactions/heterotypic_interactions.csv`
+
+These files contain the following columns:
++ `Metadata_sample_name`: Sample name matching a value in the `sample_metadata_file` file. 
++ `CellName1`: Unique identifier for each cell.
++ `Location_Center_X1`: X coordinate of the cell centroid in the image.
++ `Location_Center_Y1`: Y coordinate of the cell centroid in the image.
++ `spatial_analysis_cell_type1`: Cell type or phenotype of `CellName1`. 
++ `CellName2`: Unique identifier for each cell.
++ `Location_Center_X2`: X coordinate of the cell centroid in the image.
++ `Location_Center_Y2`: Y coordinate of the cell centroid in the image.
++ `spatial_analysis_cell_type2`: Cell type or phenotype of `CellName2`.
++ `distance` = Euclidean distance distance between: `CellName1`(`Location_Center_X1`, `Location_Center_Y1`) `CellName2`(`Location_Center_X2`, `Location_Center_Y2`). The distance is measured in pixel.  
+
+This process can be skipped by setting the `skip_heterotypic_interactions` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
+
+## C.5B.2) Heterotypic spatial analysis visualisation <a name="#heterotypic_spatial_analysis_visualisation"></a>
+This process allows to plot the results of the heterotypic distance analysis by the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process.
+The input annotated cell data for this process can be derived from:  
++ Distance data generated in the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process.
++ Distance data supplied with the `heterotypic_interactions_file` parameter if the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process is skipped.
+    
+**Inputs and parameters:**
++ `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis. If the value of the `comparison` column for the sample is `"NA"`, then no plotting is performed for this sample. 
++ `heterotypic_interactions_file`
+
+**Outputs:**  
+The outputs of this process are stored at: `$output_older/Plots/Heterotypic_Interaction_Plots/`.  
+For each `spatial_analysis_cell_type1`-`spatial_analysis_cell_type2` pair there is a folder `$test_output/Plots/Heterotypic_Interaction_Plots/spatial_analysis_cell_type1-spatial_analysis_cell_type2/` with the following plots:  
++ `spatial_analysis_cell_type1-spatial_analysis_cell_type2-all-heterotypic.pdf`: density plot with all the cells.  
++ `spatial_analysis_cell_type1-spatial_analysis_cell_type2-by_category-heterotypic.pdf` (optional): density plot with the cells divided by sample category. If the [comparison metadata column](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of the `sample_metadata_file` has at least 2 (non `"NA"`) categories. 

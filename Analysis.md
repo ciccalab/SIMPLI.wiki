@@ -528,7 +528,7 @@ The output of this process is stored at: `$output_folder/Plots/Homotypic_interac
 Position maps: Map of the image showing dots representing the position of the centroid of each cell in the image. Cells are colored in:
 + `black`: cells not belonging to a DBSCAN cluster.
 + `color` from the `thresholded_cell_data_file`: cells belonging to a DBSCAN cluster.
-One file for each cell type / phenotype for each sample named: `$output_folder/Plots/Homotypic_Interaction_Plots/cell_type/cell_type-CRC_1-homotypic.pdf`.
+One file for each cell type / phenotype for each sample named: `$output_folder/Plots/Homotypic_Interaction_Plots/cell_type/cell_type-sample_name-homotypic.pdf`.
   
 This process can be skipped by setting the `skip_homotypic_visualization` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`. 
 

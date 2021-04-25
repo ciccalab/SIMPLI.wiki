@@ -70,13 +70,13 @@ In alternative the example analysis can be run from an existing installation of 
     + (C.1) [Cell segmentation](##cell_segmentation)
     + (C.2) [Cell masking](##cell_masking)
     + (C.3) [Cell masking visualisation](##cell_masking_visualisation)
-    + (C.4) [Cell phenotyping] (##cell_phenotyping)
+    + (C.4) [Cell phenotyping](##cell_phenotyping)
     + (C.4A.1) [Unsupervised clustering](##unsupervised_clustering)
     + (C.4A.2) [Unsupervised clustering visualisation](##unsupervised_clustering_visualisation)
     + (C.4B.1) [Expression thresholding](##expression_thresholding)
     + (C.4B.2) [Expression thresholding visualisation](##expression_thresholding_visualisation)
     + (C.5A.1) [Homotypic spatial analysis](##homotypic_spatial_analysis)
-    + (C.5) [Spatial analyses] (##spatial_analyses)
+    + (C.5) [Spatial analyses](##spatial_analyses)
     + (C.5A.1) [Homotypic spatial analysis](##homotypic_spatial_analysis)
     + (C.5A.2) [Homotypic spatial analysis visualisation](##homotypic_spatial_analysis_visualisation)
     + (C.5B.1) [Heterotypic spatial analysis](##heterotypic_spatial_analysis)
@@ -423,8 +423,8 @@ The analyses can be performed on cell types and phenotypes also from the [unsupe
 + File/s with the cell data
 
 In this example analysis we analyse the homotypic interactions of the following cell phenotypes:
-+ Proliferating Epithelium (identified by phenotyping by [expression thresholding]()) 
-+ Macrophages (identified by [cell masking]())
++ Proliferating Epithelium (identified by phenotyping by [expression thresholding](expression_thresholding)) 
++ Macrophages (identified by [cell masking](##cell_masking))
 For both phenotypes a minimum density of 5 cells/um<sup>2</sup> is required to identify a cluster.
 
 **Outputs:**  
@@ -460,32 +460,34 @@ For this analysis the produced plots are:
 ## C.5B.1) Heterotypic spatial analysis <a name="#heterotypic_spatial_analysis"></a>
 This process allows to measure the distribution of the minimum distances between cells of two user defined cell types or phenotypes. This process measueres the distances between all cells of the 1st cell type or phenotype and all cells of the 2nd cell or phenotype, and for each cell of the first cell type or phenotype it returns the minimum distance to a cell of the 2nd cell type or phenotype.
 The input annotated cell data for this process can be derived from:  
-+ Annotated cells from the [cell masking](##cell_masking) process or supplied through the `annotated_cell_data_file` file parameter.                                                                                  
-+ Cells phenotyped from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.                                                                                  
-+ Cells phenotyped from the [expression thresholding](##expression_thresholding) process or supplied through`thresholded_cell_data_file` file parameter. 
-The analyses can be performed on cell types and phenotypes from any combination of these three sources.
++ Annotated cells from the [cell masking](##cell_masking) process.                                                                                                                                                         
++ Cells phenotyped from the [expression thresholding](##expression_thresholding) process. 
+The analyses can be performed also on cell phenotypes from the [unsupervised clustering](##unsupervised_clustering) process or supplied through the`clustered_cell_data_file` file parameter.           
 
 **Inputs and parameters:**  
-+ `heterotypic_interactions_metadata`
++ `heterotypic_interactions_metadata`: `test/metadata/homotypic_interactions_metadata.csv` [file](https://raw.githubusercontent.com/ciccalab/SIMPLI/master/test/metadata/heterotypic_interactions_metadata.csv).
 + `cell_file`s:  
 
 **Outputs:**  
 The output of this process is saved at: `$output_folder/Heterotypic_interactions/`             
-+ Files for individual combinations cell type or phenotype are stored at: `$output_folder/Heterotypic_interactions/cell_type1-cell_type2/cell_type1-cell_type2-distances.csv`
++ Files for individual combinations cell type or phenotype are stored at: `$output_folder/Heterotypic_interactions/:
+    + `test_output/Heterotypic_interactions/T_Cells-Macrophages/T_Cells-Macrophages-distances.csv`
+    + `test_output/Heterotypic_interactions/Proliferating_Epithelium-Macrophages/Proliferating_Epithelium-Macrophages-distances.csv`
 + A total file collecting the annotations for all `cell_types` are stored at: `$output_folder/Heterotypic_interactions/heterotypic_interactions.csv`
 
 ## C.5B.2) Heterotypic spatial analysis visualisation <a name="#heterotypic_spatial_analysis_visualisation"></a>
 This process allows to plot the results of the heterotypic distance analysis by the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process.
-The input annotated cell data for this process can be derived from:  
-+ Distance data generated in the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process.
-+ Distance data supplied with the `heterotypic_interactions_file` parameter if the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process is skipped.
+The input annotated cell data for this process are derived from the [heterotypic spatial analysis](##heterotypic_spatial_analysis) process.
     
 **Inputs and parameters:**
 + `sample_metadata_file` with the [metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#sample-metadata-file) of all samples used in the analysis. If the value of the `comparison` column for the sample is `"NA"`, then no plotting is performed for this sample. 
 + `heterotypic_interactions_file`
 
 **Outputs:**  
-The outputs of this process are stored at: `$output_older/Plots/Heterotypic_Interaction_Plots/`.  
-For each `spatial_analysis_cell_type1`-`spatial_analysis_cell_type2` pair there is a folder `$test_output/Plots/Heterotypic_Interaction_Plots/spatial_analysis_cell_type1-spatial_analysis_cell_type2/` with the following plots:  
-+ `spatial_analysis_cell_type1-spatial_analysis_cell_type2-all-heterotypic.pdf`: density plot with all the cells.  
-+ `spatial_analysis_cell_type1-spatial_analysis_cell_type2-by_category-heterotypic.pdf` (optional): density plot with the cells divided by sample category. 
+The outputs of this process are stored at: `$output_older/Plots/Heterotypic_Interaction_Plots/`:
++ `test_output/Plots/Heterotypic_Interaction_Plots/Proliferating_Epithelium-Macrophages`:
+    + `Proliferating_Epithelium-Macrophages-all-heterotypic.pdf`
+    + `Proliferating_Epithelium-Macrophages-by_category-heterotypic.pdf`
++ `test_output/Plots/Heterotypic_Interaction_Plots/T_Cells-Macrophages`:
+    + `T_Cells-Macrophages-all-heterotypic.pdf`
+    + `T_Cells-Macrophages-by_category-heterotypic.pdf`

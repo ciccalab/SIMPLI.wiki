@@ -1,9 +1,9 @@
 # Input
 
+SIMPLI execution is controlled through configuration files in .csv tabular format, which can be edited with a spreadsheet editor (like excel) or plain text editor. For examples see the the test dataset folder at: [metadata](https://github.com/ciccalab/SIMPLI/tree/master/test/metadata)
+
 ## Sample Metadata
 In the analysis performed by SIMPLI each multiplexed image or ROI is associated to a unique sample identifier. This can then be associated to a color or to a category for the visualisation of comparisons between samples.
-
-SIMPLI execution is controlled through configuration files in .csv tabular format, which can be edited with a spreadsheet editor (like excel) or plain text editor. For examples see the the test dataset folder at: [metadata](https://github.com/ciccalab/SIMPLI/tree/master/test/metadata)
 
 ### Sample metadata file
 This files provide the metadata for all the samples, each ROI is considered as a sample and is associated to a row with the following required fields:

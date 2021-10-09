@@ -102,8 +102,6 @@ Accepted values are [color names](https://rdrr.io/r/grDevices/colors.html) or he
 + `output_folder` = Specifies the path where all output will be collected.  
 + `tiff_type` = `single` or `ome`. Output the preprocessed images as multiple single-channel tiff files, or as a single multi-channel .ome.tiff image.
      
-See the [output page](https://github.com/ciccalab/SIMPLI/wiki/Output) for details on output paths and formatting.    
-
 # SIMPLI in HPC environments
 
 SIMPLI can be run in High Performance Computing (HPC) environments using Nextflow to automatically manage job submission.

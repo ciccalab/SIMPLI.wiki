@@ -81,7 +81,7 @@ These parameters specify the paths to the CellProfiler4 pipeline files:
 See the [CellProfiler4 pipelines page](https://github.com/ciccalab/SIMPLI/wiki/CellProfiler4-pipelines) for the requirements of a SIMPLI compatible CellProfiler4 pipeline.
 
 ### StarDist segmentation parameters
-+ `sd_labels_to_segment = comma separated list of labels to include in the multichannel image used for segmentation. Comma separated liost. the names must match those in the `preprocessed_metadata_file`
++ `sd_labels_to_segment` = comma separated list of labels to include in the multichannel image used for segmentation. Comma separated liost. the names must match those in the `preprocessed_metadata_file`
 + `sd_model_name` = name of the model to use
 + `sd_model_path` = path to the model to use or "default" for the models included with StarDist
 + `sd_prob_thresh` = probability threshold used for calling cells: 0 < value < 1 or "default" to use the default valuse saved in the model.

@@ -200,6 +200,9 @@ The output of this process is located at: `$output_folder/CellProfiler4_Segmenta
    + [Histocat](https://github.com/BodenmillerGroup/histoCAT) 
    + [cytomapper](https://github.com/BodenmillerGroup/cytomapper)
 
+To use the cells identified with this process in the downstream steps:
++ `cell_source` = "CellProfiler" not required if only one of the two segmentation tools is used.   
+
 This process can be skipped by setting the `skip_cp_segmentation` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 ## C.1B) Cell segmentation with StarDist <a name="#sd_cell_segmentation"></a>
@@ -244,6 +247,9 @@ The output of this process is located at: `$output_folder/StarDist_Segmentation/
    + [CellProfiler4](https://github.com/BodenmillerGroup/cytomapper): The cells can be imported as objects from the image.
    + [Histocat](https://github.com/BodenmillerGroup/histoCAT) 
    + [cytomapper](https://github.com/BodenmillerGroup/cytomapper)
+
+To use the cells identified with this process in the downstream steps:
++ `cell_source` = "StarDist" not required if only one of the two segmentation tools is used.   
 
 This process can be skipped by setting the `skip_sd_segmentation` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 

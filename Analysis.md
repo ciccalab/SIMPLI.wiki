@@ -221,8 +221,8 @@ For more details on StarDist Segmentation in SIMPLI please refer to this [page](
 + `sd_labels_to_segment` = markers to include in the image on which the segmentation is performed, must match the number of dimensions in the model. (comma separated list)
 + `sd_model_name` = model to use for the segmentation (name of default model or a pretrained one)
 + `sd_model_path` = path to the model or "default" for default models
-+ `sd_prob_thresh` = probability threshold to apply 
-+ `sd_nms_thresh` = overlap threshold to be used for NMS
++ `sd_prob_thresh` = probability threshold used for calling cells: 0 < value < 1 or "default" to use the default valuse saved in the model.
++ `sd_nms_thresh` = overlap threshold above which Non-Maximum Suppression is performed: 0 < value < 1 or "default" to use the default valuse saved in the model    
 
 **Outputs:**
 The output of this process is located at: `$output_folder/StarDist_Segmentation/`  

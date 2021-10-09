@@ -73,6 +73,9 @@ See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for de
 
 See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for the required inputs of each step of the analysis and their required fields and formats.
 
+### Tool from which the cell data will be analyzed
+params.cell_source = "StarDist" ("StarDist", "CellProfiler", null) not required if only one of the two segmentation tools is used.   
+
 ### CellProfiler4 pipelines
 These parameters specify the paths to the CellProfiler4 pipeline files:
 + `cp4_preprocessing_cppipe` = Path to the CellProfiler4 pipeline file used for image preprocessing.        

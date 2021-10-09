@@ -67,7 +67,8 @@ In alternative the example analysis can be run from an existing installation of 
     + (B.1) [Measurement of positve-marker areas](##measurement_of_positive_marker_areas)
     + (B.2) [Pixel-based analysis visualisation](##pixel_analysis_visualisation)
 + C) [Cell-based analysis](#cell_analysis)
-    + (C.1) [Cell segmentation](##cell_segmentation)
+    + (C.1A) [Cell segmentation with CellProfiler](##cp_cell_segmentation)
+    + (C.1B) [Cell segmentation with StarDist](##sd_cell_segmentation)
     + (C.2) [Cell masking](##cell_masking)
     + (C.3) [Cell masking visualisation](##cell_masking_visualisation)
     + (C.4) [Cell phenotyping](##cell_phenotyping)
@@ -186,7 +187,7 @@ In this example analysis we produce the following boxplots:
 ## C) Cell-based analysis <a name="cell_analysis"></a>
 The cell-based analysis aims to investigate the qualitative and quantitative cell representation within the imaged tissue through (1) cell segmentation, cell phenotyping by unsupervised clustering and expression thresholding and spatial analysis of cell densities (homotypic spatial analysis) and distances (heterotypic spatial analysis).
 
-### C.1) Cell segmentation <a name="#cell_segmentation"></a>
+### C.1A) Cell segmentation with CellProfiler <a name="#cp_cell_segmentation"></a>
 Generate single-cell data is `.csv` format and the cell masks in tiff format. The input data for this process can is derived from images generated in the [image thresholding and masking](##image_thresholding_and_masking) process.
 
 **Inputs and parameters:**
@@ -208,15 +209,48 @@ In this example we:
 
 **Outputs:**
 + **Single cell data**:
-    + Single cell data for all samples: `test_output/Segmentation/unannotated_cells.csv`
-    + Single cell data for each sample separately: `test_output/Segmentation/sample_name/sample_name-Cells.csv` 
+    + Single cell data for all samples: `test_output/CellProfiler4_Segmentation/CellProfiler4-unannotated_cells.csv`
+    + Single cell data for each sample separately: `test_output/CellProfiler4_Segmentation/sample_name/sample_name-CellProfiler4-Cells.csv` 
 + **Cell masks**:  
-   Cell masks in uint16 tiff format: `test_output/Segmentation/sample_name/sample_name-Cell_Mask.tiff`
+   Cell masks in uint16 tiff format: `test_output/CellProfiler4_Segmentation/sample_name/sample_name-CellProfiler4-Cell_Mask.tiff`
    To each cell is associated a unique identity number from 1 to 2<sup>16</sup>-1. All the pixel belonging to a given cell have their value set to its identity number. Pixels not belonging to any cell are set to 0.  
    These images are compatible with several other tools for downstream analysis including:
    + [CellProfiler4](https://github.com/BodenmillerGroup/cytomapper): The cells can be imported as objects from the image.
    + [Histocat](https://github.com/BodenmillerGroup/histoCAT) 
    + [cytomapper](https://github.com/BodenmillerGroup/cytomapper)
+
+The results from this cell segmentation are not used in the downstream analyses, the results from the cell segmentation with StarDist are used instead.  
+To use the results of this cell segmentation instead, set this parameter: `params.cell_source = "CellProfiler" `  
+
+### C.1B) Cell segmentation with StarDist <a name="#sd_cell_segmentation"></a>
+
+Cell segmentation is also performed with StarDist, see this [page](https://github.com/ciccalab/SIMPLI/wiki/Stardist-Segmentation) for details.
+
+**Inputs and parameters:**
++ `preprocessed_metadata_file` with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).
++ `params.sd_labels_to_segment` = "DNA1"
++ `params.sd_model_name` = "2D_versatile_fluo"
++ `params.sd_model_path` = "default"
++ `params.sd_prob_thresh` = "0.05"
++ `params.sd_nms_thresh` = "default"
+
+The default model `2D_versatile_fluo` is applied to the DNA channel (`DNA1`) to identify cells. To increase sensitivity a lower probability threshold.
+`2D_versatile_fluo` is a 2D single channel model trained on on a subset of the [DSB 2018 nuclei segmentation challenge dataset](https://github.com/stardist/stardist/releases/download/0.1.0/dsb2018.zip). This is described in the StarDist [README](https://github.com/stardist/stardist/blob/master/README.md#pretrained-models-for-2d).
+
+**Outputs:**
++ **Single cell data**:
+    + Single cell data for all samples: `test_output/StarDist_Segmentation/StarDist-unannotated_cells.csv`
+    + Single cell data for each sample separately: `test_output/StarDist_Segmentation/sample_name/sample_name-StarDist-Cells.csv` 
++ **Cell masks**:  
+   Cell masks in uint16 tiff format: `test_output/StarDist_Segmentation/sample_name/sample_name-StarDist-Cell_Mask.tiff`
+   To each cell is associated a unique identity number from 1 to 2<sup>16</sup>-1. All the pixel belonging to a given cell have their value set to its identity number. Pixels not belonging to any cell are set to 0.  
+   These images are compatible with several other tools for downstream analysis including:
+   + [CellProfiler4](https://github.com/BodenmillerGroup/cytomapper): The cells can be imported as objects from the image.
+   + [Histocat](https://github.com/BodenmillerGroup/histoCAT) 
+   + [cytomapper](https://github.com/BodenmillerGroup/cytomapper)
+
+
+Only the results from this cell segmentation are used in the downstream analyses.
 
 ## C.2) Cell masking <a name="#cell_masking"></a>
 This process allows to identify cells belonging to different populations or tissue compartments according to the overlap of their areas with those of specific masks. The input images for this process are derived from images generated in the [image thresholding and masking](##image_thresholding_and_masking) process. The input cell masks and single-cell data for this process are derived from the [cell segmentation](##cell_segmentation) process.

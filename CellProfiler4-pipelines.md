@@ -15,8 +15,8 @@ The image preprocessing pipeline is used to produce all the images that will be 
 * Cell segmentation.
 
 The output images should be in 16 bit integer format and named following this convention:
-`SAMPLE/SAMPLE-LABEL-Preprocessed.tiff `.<br>
-Image output in CellProfiler3 is performed by the [SaveImages](http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.0.7/modules/fileprocessing.html#saveimages) module.
+`SAMPLE/SAMPLE-LABEL-Preprocessed.tiff `.  
+Image output in CellProfiler4 is performed by the [SaveImages](http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-4.0.7/modules/fileprocessing.html#saveimages) module.
 
 ## Cell segmentation pipeline
 Cell segmentation pipeline is used to identify all cells of interest and perform all single cell measurements. Its output is used as input for the cell level analysis, and it must include:

@@ -42,18 +42,30 @@ Choose which steps of the analysis to skip. Valid values are `false` and `true`.
 + `skip_cell_clustering` = Do not perform cell phenotyping by unsupervised clustering.
 + `skip_cell_thresholding` = Do not perform cell phenotyping by expression thresholding. 
 + `skip_homotypic_interactions` = Do not perform homotypic interaction analysis. 
-+ `skip_heterotypic_interactions` = Do not perform heterotypic interaction analysis. 
++ `skip_heterotypic_interactions` = Do not perform heterotypic interaction analysis.
++ `skip_permuted_interactions` = Do not perform the permutation test for the heterotypic interaction analysis.
 + `skip_visualization` = Do not perform any of the following visualization steps. 
 + `skip_area_visualization` = Do not plot the results of the pixel-level analysis.
 + `skip_type_visualization` = Do not plot the results of the cell masking.
 + `skip_cluster_visualization` = Do not plot the results of the cell phenotyping by unsupervised clustering.
 + `skip_thresholding_visualization` = Do not plot the results of the cell phenotyping by expression thresholding.
 + `skip_homotypic_visualization` = Do not plot the results of the homotypic interaction analysis.
-+ `skip_heterotypic_visualization` = Do not plot the results of the heterotypic interaction analysis. 
++ `skip_heterotypic_visualization` = Do not plot the results of the heterotypic interaction analysis.
++ `skip_permuted_visualization` =  Do not plot the results of the permutation test for the heterotypic interaction analysis.
 
 See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for details on each step of the analysis.
 
-### Step Specific input files and metadata:
+### Step Specific metadata files:
++ `area_measurements_metadata` = Metadata file with the parameters for the  pixel-level analysis.
++ `cell_clustering_metadata` = Metadata file with the parameters for the cell phenotyping by unsupervised clustering.
++ `cell_thresholding_metadata` = Metadata file with the parameters for the cell phenotyping by expression thresholding. 
++ `cell_masking_metadata` = Metadata file with the parameters for cell masking.
++ `homotypic_interactions_metadata` = Metadata file with the parameters for the homotypic interaction analysis.
++ `heterotypic_interactions_metadata` = Metadata file with the parameters for the heterotypic interaction analysis. 
+
+See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for details on the format of these files.
+
+### Step Specific input files:
 + `normalized_metadata_file` = Metadata file for normalized tiff images.
 + `preprocessed_metadata_file` = Metadata file for preprocessed tiff images.
 + `area_measurements` = File with area measurements data.               
@@ -64,12 +76,7 @@ See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for de
 + `homotypic_interactions_file` = File with single cell data annotated with spatial cell clusters from the homotypic interaction analysis.
 + `heterotypic_interactions_file` = File with cell-cell distances from the heterotypic interaction analysis.
 + `single_cell_masks_metadata` = Metadata file associating each sample to a UINT16 TIFF cell mask.
-+ `area_measurements_metadata` = Metadata file with the parameters for the  pixel-level analysis.
-+ `cell_clustering_metadata` = Metadata file with the parameters for the cell phenotyping by unsupervised clustering.
-+ `cell_thresholding_metadata` = Metadata file with the parameters for the cell phenotyping by expression thresholding. 
-+ `cell_masking_metadata` = Metadata file with the parameters for cell masking.
-+ `homotypic_interactions_metadata` = Metadata file with the parameters for the homotypic interaction analysis.
-+ `heterotypic_interactions_metadata` = Metadata file with the parameters for the heterotypic interaction analysis.
++ `shuffled_interactions_file` = File with the permuted cell-cell distances from the heterotypic interaction analysis.
 
 See the [analysis page](https://github.com/ciccalab/SIMPLI/wiki/Analysis) for the required inputs of each step of the analysis and their required fields and formats.
 
@@ -89,6 +96,9 @@ See the [CellProfiler4 pipelines page](https://github.com/ciccalab/SIMPLI/wiki/C
 + `sd_model_path` = path to the model to use or "default" for the models included with StarDist
 + `sd_prob_thresh` = probability threshold used for calling cells: 0 < value < 1 or "default" to use the default valuse saved in the model.
 + `sd_nms_thresh` = threshold above which Non-Maximum Suppression is performed: 0 < value < 1 or "default" to use the default valuse saved in the model    
+
+### Heterotypic spatial analysis
++ `permutation` = Number of permutations (cell label shuffling, recommended > 10000) to perform for the permutation test in the permutation analysis.
 
 ### Visualization
 These parameters specify the colors used to generate the gradients representing different levels of gene expression in UMAPs and Heatmaps:                                                                             

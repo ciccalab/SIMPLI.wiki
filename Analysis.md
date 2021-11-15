@@ -50,8 +50,7 @@ The output of this process is located at: `$output_folder/Images/Raw/`
 This process can be skipped by setting the `skip_conversion` [parameter](https://github.com/ciccalab/SIMPLI/wiki/Run#selection-of-analysis-steps) to `true`.
 
 ## A.2) Image normalisation <a name="#image_normalisation"></a>
-This process performs 99th percentile normalisation of the raw tiff images generated in the [Image extraction](##image_extraction) process or specified by the user with if the [image extraction](##image_extraction) process is skipped. Images are normalized individually by marker and by sample, thus enabling the use of a single threshold for the same marker across multiple samples. This might not always be desirable if the staining is not uniform within samples (images), in this case the normalization can be skipped and sampel specific thresholds can be used in the [image thresholding and masking step](##image_thresholding_and_masking)
-
+This process performs 99th percentile normalisation of the raw tiff images generated in the [Image extraction](##image_extraction) process or specified by the user with if the [image extraction](##image_extraction) process is skipped. Images are normalized individually by marker and by sample, thus enabling the use of a single threshold for the same marker across multiple samples. This might not always be desirable if the staining is not uniform within samples (images). Additionally, if the images for some markers have particularly low signal-to-noise ratios, as the 99th percentile cutoff for normalisation could be too stringent In these cases the normalization can be skipped and sample specific thresholds can be used in the [image thresholding and masking step](##image_thresholding_and_masking). 
 
 **Inputs and parameters:**
 + `raw_metadata_file`  with the [tiff image metadata](https://github.com/ciccalab/SIMPLI/wiki/Input#tiff-image-metadata-file).

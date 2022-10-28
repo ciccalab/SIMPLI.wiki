@@ -30,7 +30,7 @@ SIMPLI can be run in High Performance Computing (HPC) environments using Nextflo
 
 ## SIMPLI for Mac M1
 SIMPLI has not been tested to run on Apple M1 chip, and compatible singularity images for ARM64 architecture need to be compiled.
-The container definition files are available at [singularity recipes](https://github.com/ciccalab/SIMPLI/tree/master/singularity/recipes).
+The container definition files are available at the [singularity recipes folder](https://github.com/ciccalab/SIMPLI/tree/master/singularity/recipes).
 Once compiled the containers, it is necessary to modify the processes.nf file to point to the local versions of the containers.
 
 

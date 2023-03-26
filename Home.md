@@ -7,8 +7,8 @@ To try SIMPLI:
 1. Install [Singularity](https://sylabs.io/guides/3.7/admin-guide/installation.html) or [Apptainer](https://apptainer.org/docs/admin/latest/installation.html#installing-apptainer)
 2. Install [Nextflow](https://www.nextflow.io/docs/latest/getstarted.html#installation)
 3. Run either:
-    `nextflow run ciccalab/SIMPLI -profile test,singularity` to use singularity
-    `nextflow run ciccalab/SIMPLI -profile test,apptainer` to use apptainer
++ `nextflow run ciccalab/SIMPLI -profile test,singularity` to use singularity
++ `nextflow run ciccalab/SIMPLI -profile test,apptainer` to use apptainer
 
 This will run SIMPLI on minimal example dataset distributed in this repository.
 

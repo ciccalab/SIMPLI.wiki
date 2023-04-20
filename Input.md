@@ -22,8 +22,6 @@ The input metadata files required for the analysis depend on the type of startin
 + Single- or multi-channel tiff images
 + Imaging Mass Cytometry acquisition data
 
-Input file locations can be specified as absolute paths, as relative paths from the execution directory, or as URIs (i.e. file://, http://, s3://).
-
 ## Metadata file for Single or multi channel tiff images
 If the input consists of single or multi channel tiff images, then a single metadata file is used to associate each input image to the corresponding sample.
 
@@ -52,8 +50,10 @@ the following required fields:
 + `file_name`: Path to the MCD or TXT input file.
 
 ## Additional note on Metadata files format
-The singularity containers used by SIMPLI mount the directory from where SIMPLI is launched as " /data". As a result, when user provides custom metadata files, the file paths specified in the metadata `file_name` fields should be modified as
+Input file locations can be specified as absolute paths, or as URIs (i.e. file://, http://, s3://).
 
-/dirA/dirB/.../launch_dir/dirC/.../file -> /data/dirC/.../file
+The singularity containers used by SIMPLI mount the directory from where SIMPLI is launched as `/data`. As a result, when user provides custom metadata files, the file paths specified in the metadata `file_name` fields should be modified as
 
-where launch_dir stands for the SIMPLI launching directory.
+`/dirA/dirB/.../launch_dir/dirC/.../file -> /data/dirC/.../file`
+
+where `launch_dir` stands for the SIMPLI launching directory.

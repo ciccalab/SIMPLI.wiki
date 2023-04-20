@@ -50,3 +50,10 @@ the following required fields:
 + `sample_name`: Identifier to be used to refer to this sample (ROI) in the analysis.
 + `roi_name`: Name of the ROI. in the mcd file. This field can be left blank if the input is in .txt format.
 + `file_name`: Path to the MCD or TXT input file.
+
+## Additional note on Metadata files format
+The singularity containers used by SIMPLI mount the directory from where SIMPLI is launched as " /data". As a result, the file paths specified in the metadata files should be modified as
+
+/dirA/dirB/.../launch_dir/dirC/.../file -> /data/dirC/.../file
+
+where launch_dir stands for the SIMPLI launching directory.

@@ -52,7 +52,7 @@ the following required fields:
 + `file_name`: Path to the MCD or TXT input file.
 
 ## Additional note on Metadata files format
-The singularity containers used by SIMPLI mount the directory from where SIMPLI is launched as " /data". As a result, the file paths specified in the metadata `file_name` fields should be modified as
+The singularity containers used by SIMPLI mount the directory from where SIMPLI is launched as " /data". As a result, when user provides custom metadata files, the file paths specified in the metadata `file_name` fields should be modified as
 
 /dirA/dirB/.../launch_dir/dirC/.../file -> /data/dirC/.../file
 
